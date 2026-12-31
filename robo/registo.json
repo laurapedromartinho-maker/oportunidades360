@@ -1,4 +1,46 @@
 {
+ "em:1583": {
+  "criado": "2026-12-31",
+  "post": "7301742601377857571",
+  "prazo": null,
+  "rascunho": true
+ },
+ "em:1595": {
+  "criado": "2026-12-31",
+  "post": "8072873291855295773",
+  "prazo": null,
+  "rascunho": true
+ },
+ "em:1597": {
+  "criado": "2026-12-31",
+  "post": "7635359080364206577",
+  "prazo": null,
+  "rascunho": true
+ },
+ "em:1598": {
+  "criado": "2026-12-31",
+  "post": "8393002080213495288",
+  "prazo": null,
+  "rascunho": true
+ },
+ "em:1607": {
+  "criado": "2026-12-31",
+  "post": "8793246920662571051",
+  "prazo": null,
+  "rascunho": true
+ },
+ "jobicy:173494": {
+  "criado": "2026-12-31",
+  "post": "4911124023698203554",
+  "prazo": "2027-01-29",
+  "rascunho": false
+ },
+ "jobicy:173548": {
+  "criado": "2026-12-31",
+  "post": "4687194797103717635",
+  "prazo": "2027-01-29",
+  "rascunho": false
+ },
  "jobicy:173561": {
   "criado": "2026-12-31",
   "post": "49938139634118878",
@@ -10,6 +52,36 @@
   "post": "2283488045455322202",
   "prazo": "2027-01-30",
   "rascunho": false
+ },
+ "of:mastercard:2027": {
+  "criado": "2026-12-31",
+  "post": "5598585998611194052",
+  "prazo": null,
+  "rascunho": true
+ },
+ "of:nl:2027": {
+  "criado": "2026-12-31",
+  "post": "7069614930266757094",
+  "prazo": null,
+  "rascunho": true
+ },
+ "of:si:2027-02-24": {
+  "criado": "2026-12-31",
+  "post": "845198060188905319",
+  "prazo": "2027-02-24",
+  "rascunho": true
+ },
+ "of:tef:2027-03-01": {
+  "criado": "2026-12-31",
+  "post": "8439270367113562334",
+  "prazo": "2027-03-01",
+  "rascunho": true
+ },
+ "of:turkiye:2027-02-20": {
+  "criado": "2026-12-31",
+  "post": "6218501782823202846",
+  "prazo": "2027-02-20",
+  "rascunho": true
  },
  "yt:PL-QAz5R5Rlm5RZeEw-myPQ0psShn9O3vR": {
   "criado": "2026-12-31",
@@ -23,6 +95,30 @@
   "rascunho": false,
   "visto": "2026-12-31"
  },
+ "yt:PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9": {
+  "criado": "2026-12-31",
+  "dados": [
+   "Kultivi",
+   145,
+   1697
+  ],
+  "post": "6850327331512912208",
+  "prazo": null,
+  "rascunho": false,
+  "visto": "2026-12-31"
+ },
+ "yt:PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6": {
+  "criado": "2026-12-31",
+  "dados": [
+   "Curso em Vídeo",
+   47,
+   632
+  ],
+  "post": "5446306820700548242",
+  "prazo": null,
+  "rascunho": false,
+  "visto": "2026-12-31"
+ },
  "yt:PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV": {
   "criado": "2026-12-31",
   "dados": [
@@ -31,6 +127,18 @@
    484
   ],
   "post": "2939195744742275370",
+  "prazo": null,
+  "rascunho": false,
+  "visto": "2026-12-31"
+ },
+ "yt:PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah": {
+  "criado": "2026-12-31",
+  "dados": [
+   "Leandro Biffi",
+   130,
+   1969
+  ],
+  "post": "421840631675672625",
   "prazo": null,
   "rascunho": false,
   "visto": "2026-12-31"
