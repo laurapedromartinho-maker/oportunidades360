@@ -34,6 +34,20 @@
   "rascunho": true,
   "versao": "8237e3999431"
  },
+ "jobicy:173288": {
+  "criado": "2026-12-31",
+  "post": "2105779422585232337",
+  "prazo": "2027-01-29",
+  "rascunho": false,
+  "versao": "31be758dc9ef"
+ },
+ "jobicy:173372": {
+  "criado": "2026-12-31",
+  "post": "5377152259966763474",
+  "prazo": "2027-01-29",
+  "rascunho": false,
+  "versao": "b4977f38daf2"
+ },
  "jobicy:173494": {
   "criado": "2026-12-31",
   "post": "4911124023698203554",
@@ -123,6 +137,51 @@
    "p2:7bfe8b1ee459"
   ],
   "post": "6850327331512912208",
+  "prazo": null,
+  "rascunho": false,
+  "visto": "2026-12-31"
+ },
+ "yt:PLFKhhNd35zq8TY5Ux_bxSZDLAasXGCu0v": {
+  "criado": "2026-12-31",
+  "dados": [
+   "Prime Cursos do Brasil",
+   10,
+   115,
+   "JdSTF0iYYhI",
+   "3:1be4feb5e858",
+   "p2:bacf37f84936"
+  ],
+  "post": "3141466692602583992",
+  "prazo": null,
+  "rascunho": false,
+  "visto": "2026-12-31"
+ },
+ "yt:PLHz_AreHm4dkxM_0dinX7l_WUxpG-VrC-": {
+  "criado": "2026-12-31",
+  "dados": [
+   "Curso em Vídeo",
+   22,
+   280,
+   "59lDXVkqlqQ",
+   "3:66e237bbc3b3",
+   "p2:bacf37f84936"
+  ],
+  "post": "7460038493816262133",
+  "prazo": null,
+  "rascunho": false,
+  "visto": "2026-12-31"
+ },
+ "yt:PLHz_AreHm4dl8FBQLBC0bWSdL2FGmZnne": {
+  "criado": "2026-12-31",
+  "dados": [
+   "Curso em Vídeo",
+   24,
+   483,
+   "QoTfOVYXmUc",
+   "3:a7fc2f9fb24d",
+   "p2:7bfe8b1ee459"
+  ],
+  "post": "4515080224027210859",
   "prazo": null,
   "rascunho": false,
   "visto": "2026-12-31"
