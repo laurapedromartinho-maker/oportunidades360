@@ -9,6 +9,7 @@
   "pagamento": "O anúncio não diz o valor. Depende do país e da experiência."
  },
  "jobicy:173696": {
+  "sem_experiencia": true,
   "resumo": "A CookUnity vende refeições de chefs em frigoríficos inteligentes. Procura, por tempo limitado, quem veja as gravações desses frigoríficos e confirme se cada compra foi bem registada.",
   "requisitos": ["Muita atenção ao pormenor, para notar pequenas diferenças em vídeos e dados.", "Aguentar trabalho repetitivo e em grande volume sem perder o rigor.", "À-vontade com painéis e ferramentas na internet.", "Escrever com clareza, para explicar os problemas encontrados.", "Saber gerir o tempo e cumprir metas sem supervisão constante.", "Saber usar inteligência artificial para trabalhar melhor."],
   "condicoes": ["O contrato é temporário.", "O anúncio está em inglês e não pede diploma nem anos de experiência."],
@@ -90,6 +91,7 @@
   "pagamento": "O anúncio não diz o valor. Depende do país e da experiência."
  },
  "jobicy:171713": {
+  "sem_experiencia": true,
   "resumo": "A Welo Global procura falantes de português do Brasil para testar respostas de inteligência artificial: fazer pesquisas, encontrar erros e explicar qual seria a resposta certa.",
   "requisitos": ["Dominar o português do Brasil e conhecer bem a realidade do país.", "Saber pesquisar e confirmar informação em várias fontes.", "Notar informação desatualizada ou que não serve para o Brasil.", "Escrever instruções claras.", "Ter paciência para testar várias vezes."],
   "valoriza": ["Licenciatura ou mestrado.", "Experiência em investigação, controlo de qualidade ou conformidade."],

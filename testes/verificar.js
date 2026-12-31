@@ -7,12 +7,22 @@
     f.src = u; document.body.appendChild(f);
   });
   sessionStorage.clear();
-  const [ini, exp, todas, area, invalida, barra, futura, fim, aviso, guia, cat] = await Promise.all(
+  const [ini, exp, todas, area, invalida, barra, futura, fim, aviso, guia, cat, mz, palop, semexp, breve, vaga] = await Promise.all(
     ['/', '/p/explorar.html', '/p/explorar.html?estado=todas', '/p/explorar.html?area=Inform%C3%A1tica', '/2026/12/p7.html', '/2026/12/p8.html',
-      '/2026/12/p2.html', '/2026/12/p3.html', '/2026/12/p10.html', '/2026/12/p9.html', '/search/label/Bolsas%20de%20Estudo'].map(abrir));
+      '/2026/12/p2.html', '/2026/12/p3.html', '/2026/12/p10.html', '/2026/12/p9.html', '/search/label/Bolsas%20de%20Estudo',
+      '/p/explorar.html?mz=1', '/p/explorar.html?palop=1', '/p/explorar.html?semexp=1', '/p/explorar.html?estado=breve', '/2026/12/p6.html'].map(abrir));
   const t = (d, s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent : ''; };
   const etq = (d, nome) => { const c = [...d.querySelectorAll('.card')].find(c => c.querySelector('h3').textContent.includes(nome)); if (!c) return 'sem cartao'; const e = c.querySelector('.falta'); return e && e.textContent; };
+  const nomes = d => [...d.querySelectorAll('.grelha .card h3')].map(h => h.textContent).join('|');
   const r = {
+    'terminam em breve por ordem': [...ini.querySelectorAll('#breve h3')].map(h => h.textContent.slice(0, 14)).join('|') === 'Bolsa termina |Bolsa de mestr|Fellowship glo' || [...ini.querySelectorAll('#breve h3')].map(h => h.textContent).join('|'),
+    'breve sem encerradas nem por abrir': !/encerrada|so abre/.test(t(ini, '#breve')),
+    'atalhos no inicio': ini.querySelectorAll('.atalhos a').length === 3,
+    'aceita mocambicanos': nomes(mz).includes('Estagio de verao') && nomes(mz).includes('Curso online') && !nomes(mz).includes('Emprego'),
+    'todos os PALOP': palop.querySelectorAll('.grelha .card').length === 1,
+    'sem experiencia': nomes(semexp) === 'Emprego sem prazo' && semexp.querySelector('[name=semexp]').checked,
+    'pesquisa breve por ordem': nomes(breve).startsWith('Bolsa termina hoje|Bolsa de mestrado'),
+    'aviso de burlas so nas vagas': !!vaga.querySelector('.burla') && !futura.querySelector('.burla'),
     'futura fora das bolsas abertas': !t(ini, '#bolsas ul').includes('so abre'),
     'bolsas abertas continuam': t(ini, '#bolsas ul').includes('Lisboa') && t(ini, '#bolsas ul').includes('termina hoje'),
     'total = 8 abertas': t(ini, '.nums').startsWith('8oportunidades'),

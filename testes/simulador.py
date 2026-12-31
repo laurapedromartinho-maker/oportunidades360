@@ -13,7 +13,7 @@ P=[('Bolsa ja encerrada recente',['Bolsas de Estudo',d(-1)]),('Bolsa de mestrado
 ('Bolsa encerrada',['Bolsas de Estudo','País: Angola',d(-3)]),
 ('Bolsa termina hoje',['Bolsas de Estudo','País: Angola',d(0),'Destaque']),
 ('Curso online <b>& gratuito</b>',['Cursos','País: Online','Modalidade: Online','Área: Línguas','Prazo: Contínuo']),
-('Emprego sem prazo',['Emprego','País: Angola','Nível: Sénior']),
+('Emprego sem prazo',['Emprego','País: Angola','Nível: Sénior','Experiência: Não pedida']),
 ('Emprego com data invalida',['Emprego','País: Angola','Prazo: 2027-02-31']),
 ('Emprego com data 31/01/2027',['Emprego','Prazo: 31/01/2027','Área: Informática']),
 ('Guia: carta de motivacao',['Guias']),('Aviso do portal sem etiquetas',[]),

@@ -26,7 +26,8 @@ Responde só com um objeto JSON com estas chaves:
 "oferece": lista de benefícios concretos;
 "documentos": lista do que é preciso enviar;
 "selecao": lista das fases da seleção;
-"pagamento": o valor anunciado, ou texto vazio."""
+"pagamento": o valor anunciado, ou texto vazio;
+"sem_experiencia": true só se o anúncio não pede nenhuma experiência de trabalho como obrigatória. Na dúvida, false."""
 
 
 def so_texto(html):
@@ -56,6 +57,12 @@ def copia(novo, original, n=12):
     return any(tuple(a[i:i + n]) in pedacos for i in range(len(a) - n + 1))
 
 
+def fala_de_experiencia(original):
+    """O anúncio refere experiência ou anos? Na dúvida diz que sim: é pior prometer uma vaga sem experiência que não o é."""
+    texto = re.sub(r"(?i)\b(?:user|customer|candidate|employee|no) experience\b", " ", original)
+    return bool(re.search(r"(?i)\bexperienced?\b|\byears?\b|\byrs?\b|\bproven\b|track record|experiência|experiencia|\banos\b", texto))
+
+
 def validar(d, original=None):
     """Devolve só o que é aproveitável. Recusa o que não tem requisitos, tem ligações ou números que o anúncio não tem."""
     if not isinstance(d, dict) or not isinstance(d.get("resumo"), str):
@@ -82,6 +89,8 @@ def validar(d, original=None):
             raise ValueError("números que não estão no anúncio: " + ", ".join(sorted(a_mais)))
         if any("@" in x or copia(x, original) for x in partes):
             raise ValueError("texto copiado ou com contactos")
+    if d.get("sem_experiencia") is True and not re.search(r"(?i)experi", " ".join(s["requisitos"])) and not (original and fala_de_experiencia(original)):
+        s["sem_experiencia"] = True
     return s
 
 

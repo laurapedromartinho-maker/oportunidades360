@@ -260,6 +260,10 @@ class Testes(unittest.TestCase):
         for x in ("Veja se está apto", "Requisitos obrigatórios", "Condições a ter em conta", "não trata de vistos", "36 500 a 43 000", "vale o original"):
             self.assertIn(x, texto)
         self.assertNotIn("Como é a seleção", texto)  # o anúncio não diz
+        self.assertNotIn("Experiência: Não pedida", robo.etiquetas(v))
+        v["detalhes"] = escritos["jobicy:173696"]
+        self.assertIn("Experiência: Não pedida", robo.etiquetas(v))
+        self.assertIn("O anúncio não a pede", robo.corpo(v))
 
     def test_detalhes_novos(self):
         bom = dict(resumo="Uma empresa procura quem atenda clientes em várias línguas.", requisitos=["Inglês fluente.", "2 anos de experiência."], valoriza=[], pagamento="")
@@ -273,6 +277,11 @@ class Testes(unittest.TestCase):
         detalhes.validar({**bom, "condicoes": ["2 encontros por ano.", "Até às 23h."]}, "2 years, twice-yearly sprints, 7 AM to 11 PM")
         self.assertEqual(detalhes.numeros_do_anuncio("Three calls, 12pm-2am, 36,500 EUR"), {"3", "12", "2", "36500"})
         self.assertTrue(detalhes.copia("a b c d e f g h i j k l", "x a b c d e f g h i j k l"))
+        # "Sem experiência" só quando nem o resumo nem o anúncio falam dela
+        livre = dict(resumo=bom["resumo"], requisitos=["Inglês fluente.", "Atenção ao pormenor."], sem_experiencia=True)
+        self.assertTrue(detalhes.validar(livre, "Great user experience. English.")["sem_experiencia"])
+        for d, o in ((bom | {"sem_experiencia": True}, texto), (livre, "Proven skills"), (livre, "Experience with Excel"), (livre | {"sem_experiencia": "true"}, "English")):
+            self.assertNotIn("sem_experiencia", detalhes.validar(d, o))
         cfg = dict(modelo="m", fontes_permitidas=["jobicy"], maximo_por_recolha=1)
 
         def item(i, **k): return dict(id=i, tipo="vaga", titulo="T", texto=texto, **k)

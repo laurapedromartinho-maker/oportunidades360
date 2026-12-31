@@ -209,7 +209,7 @@ def etiquetas(c):
         return ["Guias"]
     if c.get("tipo") == "vaga":
         return [c["categoria"], *("País: " + p for p in c["paises"]), *(["Nível: " + c["nivel"]] if c["nivel"] else []),
-                "Modalidade: Remoto", "Prazo: " + c["prazo"]]
+                "Modalidade: Remoto", "Prazo: " + c["prazo"], *(["Experiência: Não pedida"] if (c.get("detalhes") or {}).get("sem_experiencia") else [])]
     if c.get("tipo") == "programa":
         return [c["categoria"], *("País: " + p for p in c["paises"]), *(["Nível: " + c["nivel"]] if c["nivel"] else []),
                 *(["Abertura: " + c["abre"]] if c["abre"] else []), *(["Prazo: " + c["prazo"]] if c["prazo"] else [])]
@@ -256,7 +256,7 @@ def corpo_vaga(c):
     d = c.get("detalhes") or {}
     onde = "a partir de qualquer país" if c["paises"] == [MUNDO] else "aberto a candidatos de: " + ", ".join(c["paises"])
     linhas = [("Empresa", c["empresa"]), ("Função", c["cargo"]), ("Aberta a", ", ".join(c["paises"])), ("Nível", c["nivel"]),
-              ("Contrato", c["contrato"]), ("Pagamento", d.get("pagamento") or c["salario"] or "O anúncio não indica"),
+              ("Experiência", "O anúncio não a pede" if d.get("sem_experiencia") else None), ("Contrato", c["contrato"]), ("Pagamento", d.get("pagamento") or c["salario"] or "O anúncio não indica"),
               ("Publicada a", data_pt(c["publicado"].date().isoformat())), ("O anúncio expira a", data_pt(c["prazo"]))]
     ficha = "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in linhas if v)
     url, fonte = escape(c["url"]), escape(c["fonte"])
