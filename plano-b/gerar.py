@@ -38,6 +38,17 @@ base = sys.argv[4].rstrip("/") if len(sys.argv) == 5 else ""
 sys.argv = ["simulador", tema]
 sys.path.insert(0, str(RAIZ / "testes"))
 import simulador as sim  # o mesmo leitor do tema que a pré-visualização usa
+sys.path.insert(0, str(RAIZ / "robo"))
+import programas  # os títulos curtos dos mestrados
+ERASMUS = json.loads((RAIZ / "robo" / "config.json").read_text(encoding="utf-8"))["fontes"]["erasmus"]
+
+
+def com_nome(ident, titulo, corpo):
+    """Título curto nos mestrados copiados do blogue antes de ele existir. O nome oficial passa para a primeira linha."""
+    curto = programas.titulo_curto(ident, ERASMUS)
+    if not curto or "nome-oficial" in corpo:
+        return titulo, corpo
+    return curto, re.sub(r"^(\s*<div[^>]*>)", lambda m: m[1] + programas.linha_oficial(titulo.removeprefix("Mestrado Erasmus Mundus: ")), corpo, count=1)
 
 
 def caminho(e):
@@ -46,11 +57,17 @@ def caminho(e):
     return re.sub(r"\.html$", "", urlsplit(u).path)
 
 
+def curta(texto):
+    """Descrição para os motores de busca: sem a linha do nome oficial."""
+    texto = re.sub(r"^Nome oficial: «[^»]*»\s*", "", texto)
+    return texto[:140].rsplit(" ", 1)[0] + "…" if len(texto) > 140 else texto
+
+
 def montar(titulo, etiquetas, url, data, mudou, corpo, miniatura=""):
     video = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]{11})(?![\w-])", corpo)
     capa = f"https://img.youtube.com/vi/{video[1]}/mqdefault.jpg" if video and video[1] != "videoseries" else re.sub(r"/default\.jpg$", "/mqdefault.jpg", miniatura)
     texto = " ".join(html.unescape(re.sub(r"(?s)<(style|script).*?</\1>|<!--.*?-->|<[^>]+>", " ", corpo.replace(AVISO, ""))).split())
-    return dict(title=titulo, labels=etiquetas, url=url, date=data, mudou=mudou, corpo=corpo, capa=capa, resumo=texto[:140].rsplit(" ", 1)[0] + "…" if len(texto) > 140 else texto)
+    return dict(title=titulo, labels=etiquetas, url=url, date=data, mudou=mudou, corpo=corpo, capa=capa, inicio=texto[:300], resumo=curta(texto))
 
 
 def juntar(ficheiro, posts):
@@ -58,6 +75,7 @@ def juntar(ficheiro, posts):
     agora, usados, saida = dt.datetime.now(dt.timezone.utc), {p["url"] for p in posts}, []
     for x in json.loads(Path(ficheiro).read_text(encoding="utf-8")):
         falta = x["rascunho"] or not x["confirmado"]
+        x["title"], x["body"] = com_nome(x["id"], x["title"], x["body"])
         if falta and not tudo:
             continue
         if falta:
@@ -76,7 +94,9 @@ def juntar(ficheiro, posts):
 def ler(ficheiro):
     saida = []
     for e in json.loads(Path(ficheiro).read_text(encoding="utf-8"))["feed"].get("entry", []):
-        saida.append(montar(e["title"]["$t"], [c["term"] for c in e.get("category", [])], caminho(e), e["published"]["$t"], e["updated"]["$t"], e["content"]["$t"], e.get("media$thumbnail", {}).get("url", "")))
+        corpo, ident = e["content"]["$t"], re.search(r'data-robo="([^"]+)"', e["content"]["$t"])
+        titulo, corpo = com_nome(ident[1] if ident else "", e["title"]["$t"], corpo)
+        saida.append(montar(titulo, [c["term"] for c in e.get("category", [])], caminho(e), e["published"]["$t"], e["updated"]["$t"], corpo, e.get("media$thumbnail", {}).get("url", "")))
     return saida
 posts, paginas = ler(f_pub), ler(f_pag)
 if novas:
@@ -142,7 +162,7 @@ def main():
         pagina(p["url"][1:] + ".html", vista, dict(posts=[p]), p["title"], p["resumo"] or DESCRICAO, p["url"], p["corpo"], p["capa"], "article" if vista == "post" else "website")
         urls.append(p["url"])
     for i in range(0, max(len(posts), 1), LOTE):
-        en = [dict(title={"$t": p["title"]}, link=[dict(rel="alternate", href=p["url"])], published={"$t": p["date"]}, summary={"$t": p["resumo"]},
+        en = [dict(title={"$t": p["title"]}, link=[dict(rel="alternate", href=p["url"])], published={"$t": p["date"]}, summary={"$t": p["inicio"]},
                    category=[dict(term=x) for x in p["labels"]], **({"media$thumbnail": dict(url=p["capa"])} if p["capa"] else {})) for p in posts[i:i + LOTE]]
         gravar(f"dados/publicacoes-{i + 1}.json", json.dumps({"feed": {"entry": en, "openSearch$totalResults": {"$t": str(len(posts))}}}, ensure_ascii=False))
     gravar("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))

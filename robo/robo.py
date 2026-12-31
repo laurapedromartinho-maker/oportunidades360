@@ -25,7 +25,7 @@ from comum import MUNDO, duracao, encurtar, intercalar, ligacao_segura, limpar, 
 from detalhes import completar, provar
 from empregos import ler_himalayas, ler_jobicy
 from guias import ler_guias
-from programas import ler_erasmus, ler_oficiais
+from programas import ler_erasmus, ler_oficiais, linha_oficial
 
 PASTA = Path(__file__).resolve().parent
 AREAS = {"Informática e programação", "Competências digitais", "Línguas", "Negócios e finanças",
@@ -278,7 +278,8 @@ def corpo_programa(c):
     if c["prazo"]:
         ficha += "<dt>Estado</dt><dd><span data-estado='1'>Ver prazo</span></dd>"
     credito = f"<p><small><a href='{escape(c['credito'][1])}'>{escape(c['credito'][0])}</a>.</small></p>" if c["credito"] else ""
-    return (f"<div><p>{escape(d.get('resumo') or c['resumo'])}</p><dl class='ficha'>{ficha}</dl>{aptidao(c, c['requisitos'])}{resto(c)}"
+    oficial = linha_oficial(c["oficial"]) if c.get("oficial") else ""
+    return (f"<div>{oficial}<p>{escape(d.get('resumo') or c['resumo'])}</p><dl class='ficha'>{ficha}</dl>{aptidao(c, c['requisitos'])}{resto(c)}"
             f"<p><a class='oficial' href='{escape(c['url'])}'>Ver condições e candidatar-se na página oficial</a></p>{credito}"
             "<div class='aviso'><p>" + ("Resumo feito pelo portal, com ajuda de inteligência artificial, a partir da página oficial. Se houver diferenças, vale a página oficial. " if d else "")
             + "O portal apenas divulga este programa e não recebe candidaturas. As datas e condições podem mudar. "

@@ -9,6 +9,7 @@ import datetime as dt
 import re
 import xml.etree.ElementTree as E
 from concurrent.futures import ThreadPoolExecutor
+from html import escape
 
 from comum import MUNDO, ligacao_segura, limpar, obter_texto
 
@@ -16,7 +17,7 @@ MESES = {m: n for n, m in enumerate("jan fev mar abr mai jun jul ago set out nov
 
 
 def programa(**k):
-    return {**dict(tipo="programa", rascunho=True, confirmado=True, nivel=None, abre=None, prazo=None, ficha={}, requisitos=[], rever=[], credito=None), **k}
+    return {**dict(tipo="programa", rascunho=True, confirmado=True, nivel=None, abre=None, prazo=None, oficial=None, ficha={}, requisitos=[], rever=[], credito=None), **k}
 
 
 # ---------- Erasmus Mundus ----------
@@ -39,6 +40,8 @@ def juntar_prazos(itens, cfg, agora, abrir=None):
         paginas = dict(zip([c["id"] for c in com], grupo.map(ler, com)))
     for c in itens:
         p, html = prazos.get(c["id"]), paginas.get(c["id"])
+        if "nomes" in cfg and not c.get("oficial"):
+            avisos.append(f"erasmus: {c['titulo']}: FALTA O TÍTULO EM PORTUGUÊS para {c['id']} (nomes, em config.json)")
         # Enquanto não se confirma, o que já está publicado fica como está
         c["por_confirmar"] = bool(p)
         if p and isinstance(html, Exception):
@@ -66,6 +69,17 @@ def dia(iso):
     return "/".join(reversed(iso.split("-")))
 
 
+def linha_oficial(nome):
+    """Primeira linha da publicação. O tema lê o que está entre « » para o mostrar por baixo do título."""
+    return f"<p class='nome-oficial'>Nome oficial: «{escape(nome.replace('«', '').replace('»', ''))}»</p>"
+
+
+def titulo_curto(ident, cfg):
+    """O título em português, escrito por nós em config.json. O catálogo só traz o nome oficial, quase sempre em inglês."""
+    nome = cfg.get("nomes", {}).get(ident)
+    return "Mestrado Erasmus Mundus em " + nome if nome else None
+
+
 def escolher_erasmus(xml, cfg, agora):
     saida = []
     for i in E.fromstring(xml).iter("item"):
@@ -81,15 +95,17 @@ def escolher_erasmus(xml, cfg, agora):
         areas = [cfg["areas"][a] for a in cat.get("Studies", []) if a in cfg["areas"]]
         meses = re.match(r"(\d+) months", (cat.get("ECTS Duration") or [""])[0])
         n = len(cat.get("EMJMD Universities", []))
+        ident = "em:" + (i.findtext("{http://www.w3.org/2005/Atom}id") or url).rsplit("/", 1)[-1]
+        curto = titulo_curto(ident, cfg)
         saida.append(programa(
-            id="em:" + (i.findtext("{http://www.w3.org/2005/Atom}id") or url).rsplit("/", 1)[-1], fonte="Erasmus Mundus", titulo="Mestrado Erasmus Mundus: " + nome, url=url,
+            id=ident, fonte="Erasmus Mundus", titulo=curto or "Mestrado Erasmus Mundus: " + nome, oficial=titulo if curto else None, url=url,
             categoria="Bolsas de Estudo", nivel="Mestrado", paises=[MUNDO],
             resumo=("Mestrado europeu dado em conjunto por universidades de vários países, aberto a candidatos de todo o mundo. "
                     "Os melhores candidatos podem receber uma bolsa que cobre os custos de participação e ajuda na viagem, no visto e na estadia."),
             ficha={"Áreas de estudo": ", ".join(dict.fromkeys(areas)), "Duração": f"{meses[1]} meses" if meses else "",
                    "Universidades": f"{n} no consórcio" if n > 1 else "", "Candidaturas": "Normalmente entre outubro e janeiro. Confirme a data no site do mestrado."},
             requisitos=["Ter uma licenciatura, ou estar no último ano e terminá-la antes de o mestrado começar.", "Candidatar-se diretamente no site do mestrado."],
-            rever=["prazo no site do mestrado", "se ainda há bolsas nesta edição"],
+            rever=["prazo no site do mestrado", "se ainda há bolsas nesta edição"] + ([] if curto else ["título curto em português (nomes, em config.json)"]),
             credito=("Dados adaptados e traduzidos do catálogo Erasmus Mundus, © União Europeia, licença CC BY 4.0", cfg["catalogo"])))
     return saida
 

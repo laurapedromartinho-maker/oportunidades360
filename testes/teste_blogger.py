@@ -159,6 +159,16 @@ class Testes(unittest.TestCase):
         self.assertEqual(self.correr([m])[0], ["nada a fazer"])
         self.assertIn("Prazo: 2027-02-28", self.s.posts["1"]["labels"])
 
+    def test_titulo_em_portugues_chega_ao_mestrado_publicado(self):
+        m = dict(id="em:1", tipo="programa", titulo="Mestrado: Joint MSc", fonte="F", url="https://a.b", categoria="Bolsas de Estudo", nivel="Mestrado", paises=["Brasil"], resumo="r", ficha={},
+                 requisitos=[], credito=None, abre=None, prazo="2027-02-28", datas=[None, "2027-02-28", False], rascunho=True, confirmado=True)
+        self.correr([m])
+        com = {**m, "titulo": "Mestrado em Engenharia", "oficial": "Joint MSc"}
+        self.correr([com])
+        self.assertEqual(self.s.posts["1"]["title"], "Mestrado em Engenharia")
+        self.assertIn("Nome oficial: «Joint MSc»", self.s.posts["1"]["content"])
+        self.assertEqual(self.correr([com])[0], ["nada a fazer"])
+
     def test_requisitos_novos_actualizam_a_vaga(self):
         self.correr([vaga()])
         com = vaga(detalhes=dict(resumo="Resumo nosso.", requisitos=["Inglês fluente."]))

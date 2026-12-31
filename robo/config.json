@@ -1108,6 +1108,23 @@
       "feed": "https://www.eacea.ec.europa.eu/node/253/rss_en",
       "catalogo": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
       "idade_maxima_anos": 1,
+      "nomes": {
+       "em:1607": "Sexologia",
+       "em:1583": "Biotecnologia Marinha",
+       "em:1598": "Sistemas de Energia Elétrica",
+       "em:1597": "Economia e Cooperação Global",
+       "em:1595": "História e Património Industrial",
+       "em:1593": "Análise de Imagem Médica",
+       "em:1592": "Acústica e Vibrações",
+       "em:1590": "Engenharia de Materiais",
+       "em:1588": "Engenharia do Ambiente e Energia",
+       "em:1577": "Engenharia Nuclear e Ambiental",
+       "em:1572": "Economia e Integração Europeia",
+       "em:1584": "Tecnologias Quânticas",
+       "em:1582": "Microscopia e Inteligência Artificial",
+       "em:1581": "Materiais Bioinspirados",
+       "em:1580": "Engenharia da Água"
+      },
       "prazos": {
         "em:1607": {
           "abre": "2026-12-01",

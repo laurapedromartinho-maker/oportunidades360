@@ -230,6 +230,20 @@ class Testes(unittest.TestCase):
         self.assertIn("CC BY 4.0", "".join(x.itertext()))
         self.assertFalse([e for e in robo.etiquetas(r[0]) if e.startswith("Prazo")])
 
+    def test_erasmus_titulo_em_portugues(self):
+        xml = ("<rss xmlns:atom='http://www.w3.org/2005/Atom'><channel><item><title>Joint MSc in A &amp; B, C</title><atom:id>https://x/node/7</atom:id><link>https://q.eu/</link>"
+               "<category domain='Years for EMJMD'>2026</category></item></channel></rss>")
+        cfg = {**CFG["fontes"]["erasmus"], "nomes": {"em:7": "Engenharia"}, "prazos": {}}
+        c = programas.escolher_erasmus(xml, cfg, AGORA)[0]
+        self.assertEqual((c["titulo"], c["oficial"]), ("Mestrado Erasmus Mundus em Engenharia", "Joint MSc in A & B, C"))
+        texto = "".join(E.fromstring(robo.corpo(c)).itertext())
+        self.assertTrue(texto.startswith("Nome oficial: «Joint MSc in A & B, C»"), texto[:60])
+        # Sem título escrito, fica o oficial e o relatório avisa
+        cfg["nomes"] = {}
+        c = programas.escolher_erasmus(xml, cfg, AGORA)
+        self.assertNotIn("nome-oficial", robo.corpo(c[0]))
+        self.assertIn("em:7", programas.juntar_prazos(c, cfg, AGORA)[1][0])
+
     def test_erasmus_prazos(self):
         def m(i): return programas.programa(id=i, titulo=i, fonte="F", url="https://a.b", categoria="Bolsas de Estudo", paises=["Brasil"], resumo="r",
                                             ficha={"Candidaturas": "Normalmente"}, requisitos=["x"], rever=["prazo no site do mestrado", "outra"])

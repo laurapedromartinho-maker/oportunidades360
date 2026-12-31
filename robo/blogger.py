@@ -191,7 +191,7 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
             r, c = registo[ident], atuais.get(ident)
             if c and versao(c) and not c.get("por_confirmar") and r.get("versao") != versao(c):
                 novo = preparar(c)
-                if tentar(f"informação actualizada: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"]), ENTRE_NOVAS) is not None:
+                if tentar(f"informação actualizada: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"], novo["title"] if c.get("oficial") else None), ENTRE_NOVAS) is not None:
                     r.update(versao=versao(c), prazo=c["prazo"])
 
         # 3. Novidades, com limite por dia mesmo que o robô corra várias vezes
@@ -234,8 +234,8 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
 
 
 def versao(c):
-    """Muda quando mudam os requisitos ou o prazo escritos por nós. Vazia se não houver nenhum."""
-    partes = [c.get("datas"), c.get("detalhes")]
+    """Muda quando mudam os requisitos, o prazo ou o título curto escritos por nós. Vazia se não houver nenhum."""
+    partes = [c.get("datas"), c.get("detalhes")] + ([c["titulo"], c["oficial"]] if c.get("oficial") else [])
     return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12] if any(partes) else None
 
 
