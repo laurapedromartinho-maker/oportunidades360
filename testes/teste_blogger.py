@@ -144,11 +144,32 @@ class Testes(unittest.TestCase):
         self.correr([], dias=27)
         self.assertEqual(self.estados()["Curso 1"], "DRAFT")
 
-    def test_quota_pára_logo(self):
+    def test_limite_de_velocidade_espera_e_continua(self):
+        pausas = []
+
+        def pausa(s):
+            pausas.append(s)
+            if s == 120:
+                self.s.falhar = {}
+        self.s.falhar = {"POST": 429}
+        linhas, erros = blogger.sincronizar(blogger.Blogger("1", CRED, self.s), [vaga(n) for n in range(3)], self.reg, CFG, AGORA, robo.preparar, pausa=pausa)
+        self.assertEqual((erros, len(self.estados()), len(self.reg)), (False, 3, 3))
+        self.assertEqual(pausas, [60, 120, 20, 20, 20])
+
+    def test_limite_que_nao_passa_fica_para_depois(self):
         self.s.falhar = {"POST": 429}
         linhas, erros = self.correr([vaga(n) for n in range(5)])
-        self.assertTrue(erros)
-        self.assertEqual((sum(m == "POST" for m, _ in self.s.pedidos), self.reg), (1, {}))
+        self.assertFalse(erros)
+        self.assertIn("abrandar", linhas[-1])
+        self.assertEqual((sum(m == "POST" for m, _ in self.s.pedidos), self.reg), (4, {}))
+        self.s.falhar = {}
+        self.correr([vaga(n) for n in range(5)])
+        self.assertEqual(len(self.estados()), 5)
+
+    def test_acesso_recusado_para_logo(self):
+        self.s.falhar = {"POST": 403}
+        self.assertTrue(self.correr([vaga(n) for n in range(5)])[1])
+        self.assertEqual(sum(m == "POST" for m, _ in self.s.pedidos), 1)
 
     def test_blogue_errado_e_credenciais(self):
         b = blogger.Blogger("1", CRED, self.s)
@@ -200,6 +221,20 @@ class Testes(unittest.TestCase):
             t.start()
             self.assertEqual(autorizar.esperar_codigo(srv, "e"), "abc")
             t.join()
+
+    def test_autorizar_le_o_que_foi_copiado(self):
+        copias = iter(["texto qualquer", "123-ab.apps.googleusercontent.com", "123-ab.apps.googleusercontent.com", "GOCSPX-" + "x" * 28])
+        ecra = io.StringIO()
+        with mock.patch.object(autorizar, "copiado", lambda: next(copias)), mock.patch("builtins.input", return_value=""), \
+                mock.patch.object(autorizar, "esperar_codigo", return_value="cod"), mock.patch.object(autorizar.webbrowser, "open"), \
+                mock.patch.object(autorizar, "enviar", return_value={"refresh_token": "PERMANENTE"}) as env, \
+                mock.patch.object(autorizar.subprocess, "run") as run, contextlib.redirect_stdout(ecra):
+            autorizar.main()
+        self.assertIn(b"client_secret=GOCSPX-", env.call_args.args[2])
+        self.assertEqual(json.loads(run.call_args_list[0].kwargs["input"])["refresh_token"], "PERMANENTE")
+        self.assertEqual(run.call_args_list[1].kwargs["input"], b"")
+        for s in ("GOCSPX", "PERMANENTE", "123-ab"):
+            self.assertNotIn(s, ecra.getvalue())
 
     def test_programa_completo(self):
         """robo.py --blogger do princípio ao fim, com fontes e Blogger simulados."""

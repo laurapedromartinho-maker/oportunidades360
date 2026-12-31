@@ -4,9 +4,9 @@ Abre a página do Google, onde o dono escolhe a conta do blogue e carrega em Per
 transferência o texto a colar no segredo BLOGGER_CREDENCIAIS do GitHub. Não mostra nem grava nada em ficheiros.
 """
 import base64
-import getpass
 import hashlib
 import json
+import re
 import secrets
 import subprocess
 import sys
@@ -62,12 +62,31 @@ def esperar_codigo(servidor, estado):
     return resultado["codigo"]
 
 
+def copiado():
+    """O texto que está na área de transferência."""
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], capture_output=True, text=True, errors="replace")
+    return r.stdout.strip()
+
+
+def pedir(instrucao, valido, engano):
+    """Lê o valor copiado, sem o mostrar nem obrigar a colar. Insiste até estar certo."""
+    while True:
+        input(instrucao)
+        valor = copiado()
+        if valido(valor):
+            print("   Recebido.\n")
+            return valor
+        print("   " + engano + "\n")
+
+
 def main():
-    print("O que colar aqui não aparece no ecrã. É normal.\n")
-    cliente = getpass.getpass("1. Cole o Client ID e carregue em Enter: ").strip()
-    segredo = getpass.getpass("2. Cole o Client secret e carregue em Enter: ").strip()
-    if not cliente.endswith(".apps.googleusercontent.com") or not segredo:
-        raise Erro("o Client ID deve terminar em .apps.googleusercontent.com. Tente de novo.")
+    print("Não precisa de colar nada aqui. Basta copiar na página do Google e carregar em Enter.\n")
+    cliente = pedir("1. Copie o ID do cliente e carregue em Enter nesta janela. ",
+                    lambda v: re.fullmatch(r"[\w-]+\.apps\.googleusercontent\.com", v),
+                    "O que está copiado não é o ID do cliente. Termina em .apps.googleusercontent.com")
+    segredo = pedir("2. Copie a chave secreta do cliente e carregue em Enter nesta janela. ",
+                    lambda v: re.fullmatch(r"[\w-]{20,100}", v),
+                    "O que está copiado não parece a chave secreta. Copie-a de novo.")
     estado, verificador = secrets.token_urlsafe(24), secrets.token_urlsafe(64)
     with HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler) as servidor:
         volta = f"http://127.0.0.1:{servidor.server_port}"

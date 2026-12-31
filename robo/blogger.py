@@ -17,6 +17,9 @@ API = "https://www.googleapis.com/blogger/v3/blogs/"
 FICHA = "https://oauth2.googleapis.com/token"
 MARCA = re.compile(r"data-robo=[\"']([^\"']+)[\"']")
 MODOS = ("rascunho", "publicar")
+# O Blogger limita a velocidade: a 31/12/2026 recusou a sexta publicação seguida, com 2 segundos entre elas
+ENTRE_NOVAS = 20
+ESPERAS = (60, 120, 240)
 
 
 class Erro(Exception):
@@ -35,7 +38,7 @@ def enviar(metodo, url, dados=None, cabecalhos=None, repetir=True):
                 texto = r.read().decode("utf-8")
                 return json.loads(texto) if texto.strip() else {}
         except urllib.error.HTTPError as e:
-            if repetir and e.code in (429, 500, 502, 503) and n < 2:
+            if repetir and (e.code in (500, 502, 503) or e.code == 429 and metodo == "GET") and n < 2:
                 time.sleep(5 * (n + 1))
                 continue
             raise Erro(f"HTTP {e.code}{motivo(e)}", e.code) from None
@@ -125,19 +128,30 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
     modo = cfg["modo"]
     if modo not in MODOS:
         raise Erro(f"modo desconhecido em config.json: {modo}")
-    falhas = 0
+    falhas, limitado, esperas = 0, False, list(ESPERAS)
 
-    def tentar(texto, accao):
-        nonlocal falhas
+    def tentar(texto, accao, descanso=2):
+        nonlocal falhas, limitado
         try:
-            r = accao()
+            while True:
+                try:
+                    r = accao()
+                    break
+                except Erro as e:
+                    # 429 quer dizer que o pedido foi recusado, por isso repetir não cria nada em duplicado
+                    if e.codigo != 429 or not esperas:
+                        raise
+                    pausa(esperas.pop(0))
             linhas.append(texto)
-            pausa(2)
+            pausa(descanso)
             return r if r is not None else {}
         except Erro as e:
+            if e.codigo == 429:
+                limitado = True
+                raise
             falhas += 1
             linhas.append(f"ERRO do Blogger: {texto}: {e}")
-            if e.codigo in (401, 403, 429) or falhas >= 3:
+            if e.codigo in (401, 403) or falhas >= 3:
                 raise
         return None
 
@@ -180,14 +194,14 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
                 continue
             p, rascunho = preparar(c), tipo or modo == "rascunho"
             feito = tentar(("rascunho criado: " if rascunho else "PUBLICADO: ") + p["title"],
-                           lambda: blog.criar(p["title"], marcar(p["body"], c["id"]), p["labels"], rascunho))
+                           lambda: blog.criar(p["title"], marcar(p["body"], c["id"]), p["labels"], rascunho), ENTRE_NOVAS)
             if feito is not None:
                 restam[tipo] -= 1
                 registo[c["id"]] = {"post": feito["id"], "criado": hoje, "prazo": c.get("prazo"), "rascunho": tipo}
                 if c["id"].startswith("yt:"):
                     registo[c["id"]].update(visto=hoje, dados=dados(c))
     except Erro:
-        linhas.append("Parei por aqui. O resto fica para a próxima recolha.")
+        linhas.append("O Blogger pediu para abrandar. O resto fica para a próxima recolha." if limitado else "Parei por aqui. O resto fica para a próxima recolha.")
     return linhas or ["nada a fazer"], falhas > 0
 
 

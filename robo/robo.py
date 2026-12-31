@@ -340,8 +340,10 @@ def main(argumentos=()):
     erros = False
     if publicar:
         b = cfg["blogger"]
+        # Alterna automáticos e rascunhos, para um limite do Blogger não deixar sempre os mesmos de fora
+        alternados = intercalar([[c for c in dia if not c.get("rascunho")], [c for c in dia if c.get("rascunho")]], len(dia))
         # Por ordem de prioridade: os escolhidos para hoje, o resto da fila e o que já está no blogue
-        ordem = list(dict.fromkeys([c["id"] for c in dia + tudo] + [i for i in tudo_lido if i in registo]))
+        ordem = list(dict.fromkeys([c["id"] for c in alternados + tudo] + [i for i in tudo_lido if i in registo]))
         try:
             blog = Blogger(b["id"], os.environ.get("BLOGGER_CREDENCIAIS", ""))
             blog.confirmar(b["dominio"])
