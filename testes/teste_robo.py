@@ -105,6 +105,8 @@ class Testes(unittest.TestCase):
         x = E.fromstring(com)
         self.assertEqual([a.get("target") for a in x.iter("a")][:2], ["aulas", "aulas"])
         self.assertEqual(x.find(".//iframe").get("name"), "aulas")
+        self.assertNotIn("sticky", com)  # o vídeo preso tapava a lista
+        self.assertIn("scrollIntoView", x.find(".//ol//a").get("onclick"))
         texto = "".join(x.itertext())
         for t in ("Todas as aulas (2)", "1. Aula <1> & 'x'", "1:05", "1:02:05"):
             self.assertIn(t, texto)

@@ -266,7 +266,7 @@ def corpo_programa(c):
 def aulas(c):
     """Todas as aulas. Cada ligação abre no leitor da página (target), sem precisar de código no tema.
 
-    O YouTube exige miniaturas de 120x70 ou mais e o leitor à vista quando começa: por isso ele fica fixo enquanto se percorre a lista.
+    O YouTube exige miniaturas de 120x70 ou mais e o leitor à vista quando começa: por isso a página volta a ele quando se toca numa aula.
     """
     if not c.get("lista_aulas"):
         return ""
@@ -274,12 +274,12 @@ def aulas(c):
     for n, (video, titulo, segundos) in enumerate(c["lista_aulas"], 1):
         h, resto = divmod(segundos, 3600)
         tempo = (f"{h}:{resto // 60:02}" if h else str(resto // 60)) + f":{resto % 60:02}"
-        linhas.append(f"<li style='border-bottom:1px solid rgba(0,0,0,.12)'><a href='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}&amp;autoplay=1' target='aulas' "
+        linhas.append(f"<li style='border-bottom:1px solid rgba(0,0,0,.12)'><a href='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}&amp;autoplay=1' target='aulas' onclick=\"this.closest('ol').parentNode.scrollIntoView()\" "
                       "style='display:flex;gap:14px;align-items:center;padding:10px 4px;text-decoration:none'>"
                       f"<img src='https://i.ytimg.com/vi/{escape(video)}/mqdefault.jpg' alt='' width='128' height='72' loading='lazy' style='width:128px;height:72px;flex:none;border-radius:10px;object-fit:cover'/>"
                       f"<span>{n}. {escape(titulo)}<br/><small>{tempo}</small></span></a></li>")
     return (f"<h2>Todas as aulas ({len(linhas)})</h2><p>Toque numa aula para a ver aqui mesmo. Os vídeos são do YouTube.</p>"
-            "<ol style='list-style:none;padding:0;max-height:440px;overflow-y:auto'>" + "".join(linhas) + "</ol>")
+            "<ol style='list-style:none;padding:0;max-height:400px;overflow-y:auto'>" + "".join(linhas) + "</ol>")
 
 
 def corpo(c):
@@ -296,7 +296,7 @@ def corpo(c):
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
         video = c.get("primeira") or "videoseries"
-        h.append("<div><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0;position:sticky;top:96px;z-index:1' loading='lazy' "
+        h.append("<div style='scroll-margin-top:100px'><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0' loading='lazy' "
                  "allow='autoplay; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
                  f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>" + aulas(c) + "</div>")
     h.append(f"<h2>Sobre o curso</h2><dl class='ficha'>{ficha}</dl>")
