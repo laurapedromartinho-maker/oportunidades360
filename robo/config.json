@@ -15,6 +15,11 @@
   "maximo_por_dia": 20,
   "maximo_rascunhos": 10,
   "fontes": {
+    "guias": {
+      "ativa": true,
+      "anuncios": "permitidos",
+      "anuncios_regra": "Textos escritos por nós, na pasta robo/guias."
+    },
     "youtube": {
       "ativa": true,
       "anuncios": "com condições",

@@ -24,6 +24,7 @@ from blogger import Blogger, Erro, enviar, sincronizar, ligar_percursos
 from comum import MUNDO, duracao, encurtar, intercalar, ligacao_segura, limpar, minutos_iso, momento, obter_json
 from detalhes import completar, provar
 from empregos import ler_himalayas, ler_jobicy
+from guias import ler_guias
 from programas import ler_erasmus, ler_oficiais
 
 PASTA = Path(__file__).resolve().parent
@@ -192,7 +193,7 @@ def confirmar_lista(lista, chave, pedir=obter_json):
                 lista=[visiveis[v] for v in dict.fromkeys(videos) if v in visiveis])
 
 
-FONTES = {"youtube": ler_youtube, "himalayas": ler_himalayas, "jobicy": ler_jobicy, "oficiais": ler_oficiais, "erasmus": ler_erasmus,
+FONTES = {"guias": ler_guias, "youtube": ler_youtube, "himalayas": ler_himalayas, "jobicy": ler_jobicy, "oficiais": ler_oficiais, "erasmus": ler_erasmus,
           "microsoft": ler_microsoft, "nau": ler_nau}
 
 
@@ -204,6 +205,8 @@ def data_pt(iso):
 
 
 def etiquetas(c):
+    if c.get("tipo") == "guia":
+        return ["Guias"]
     if c.get("tipo") == "vaga":
         return [c["categoria"], *("País: " + p for p in c["paises"]), *(["Nível: " + c["nivel"]] if c["nivel"] else []),
                 "Modalidade: Remoto", "Prazo: " + c["prazo"]]
@@ -355,6 +358,8 @@ def aulas(c):
 
 
 def corpo(c):
+    if c.get("tipo") == "guia":
+        return f"<div>{c['html']}</div>"
     if c.get("tipo") == "programa":
         return corpo_programa(c)
     if c.get("tipo") == "vaga":
@@ -435,7 +440,7 @@ def recolher(cfg, tratados, agora, fontes=FONTES, tudo=None, invalidos=None):
 
 
 def linha(c):
-    detalhe = c.get("area") or f"{c['categoria']}, {', '.join(c['paises'])}"
+    detalhe = c.get("area") or ", ".join([c["categoria"], *c["paises"]])
     return f"{c['titulo']} | {detalhe} | {c['fonte']}{'' if c['confirmado'] else ' | POR CONFIRMAR'}{' | RASCUNHO' if c.get('rascunho') else ''}{' | rever: ' + ', '.join(c['rever']) if c.get('rever') else ''}"
 
 

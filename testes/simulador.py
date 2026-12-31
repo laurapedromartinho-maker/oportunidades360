@@ -23,7 +23,7 @@ if len(sys.argv)>3:posts=[dict(title=p['title'],labels=p['labels'],body=p['body'
 root=E.parse(TH).getroot()
 inc={i.get('id'):i for i in root.iter(B+'includable')}
 def cond(c,v,ctx):
-  tbl={'data:view.isHomepage':v=='home','data:view.isError':v=='err','data:view.isPost':v=='post','data:view.isPage':v=='page','data:posts.empty':not ctx['posts'],'data:view.search.label':ctx.get('label'),'data:view.search.label == "Cursos"':ctx.get('label')=='Cursos','data:view.search.query':ctx.get('query')}
+  tbl={'data:view.isHomepage':v=='home','data:view.isError':v=='err','data:view.isPost':v=='post','data:view.isPage':v=='page','data:posts.empty':not ctx['posts'],'data:view.search.label':ctx.get('label'),**{'data:view.search.label == "%s"'%x:ctx.get('label')==x for x in('Cursos','Guias')},'data:view.search.query':ctx.get('query')}
   return bool(tbl.get(c,False))
 def val(p,ctx):
   po=ctx.get('post') or {}

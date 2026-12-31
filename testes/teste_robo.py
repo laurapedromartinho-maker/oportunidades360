@@ -1,5 +1,5 @@
 """Testes do robô, sem internet. Correr: python testes/teste_robo.py"""
-import datetime as dt, json, os, sys, unittest, urllib.error, xml.etree.ElementTree as E
+import datetime as dt, json, os, re, sys, unittest, urllib.error, zipfile, xml.etree.ElementTree as E
 from pathlib import Path
 from unittest import mock
 RAIZ = Path(__file__).resolve().parent.parent
@@ -134,6 +134,22 @@ class Testes(unittest.TestCase):
             self.assertIn(t, texto)
         self.assertEqual(robo.problemas(c), [])
         self.assertTrue(robo.problemas({**c, "area": "Outra"}))
+
+    def test_guias(self):
+        guias = robo.ler_guias({}, AGORA)
+        self.assertGreaterEqual(len(guias), 6)
+        for g in guias:
+            self.assertEqual((robo.problemas(g), robo.etiquetas(g)), ([], ["Guias"]))
+            corpo = robo.corpo(g)
+            E.fromstring(corpo)
+            self.assertNotIn("{{", corpo)
+            robo.linha(g)
+            for ficheiro in re.findall(r"/raw/main/modelos/([\w.-]+)", corpo):
+                self.assertTrue((RAIZ / "modelos" / ficheiro).exists(), ficheiro)
+        for ficheiro in (RAIZ / "modelos").glob("*.docx"):
+            with zipfile.ZipFile(ficheiro) as z:
+                for nome in z.namelist():
+                    E.fromstring(z.read(nome))
 
     def test_etiquetas_dos_cursos_cabem_no_blogger(self):
         y = json.loads((Path(robo.__file__).parent / "config.json").read_text(encoding="utf-8"))["fontes"]["youtube"]
