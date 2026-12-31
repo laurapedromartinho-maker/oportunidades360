@@ -239,10 +239,10 @@ class Testes(unittest.TestCase):
     def test_programa_completo(self):
         """robo.py --blogger do princípio ao fim, com fontes e Blogger simulados."""
         cfg = json.loads((RAIZ / "robo/config.json").read_text(encoding="utf-8"))
-        cfg["blogger"]["dominio"] = "x.blogspot.com"
+        cfg["blogger"].update(dominio="x.blogspot.com", modo="publicar")
         fontes = {n: (lambda c, a: []) for n in robo.FONTES}
         prazo = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=9)).date().isoformat()
-        fontes.update(jobicy=lambda c, a: [vaga(1, prazo)], himalayas=lambda c, a: [vaga(9, prazo, id="himalayas:9", titulo="Não pode sair")],
+        fontes.update(jobicy=lambda c, a: [vaga(1, prazo), vaga(2, prazo, categoria="Estágios", rascunho=True)], himalayas=lambda c, a: [vaga(9, prazo, id="himalayas:9", titulo="Não pode sair")],
                       youtube=lambda c, a: ([curso()], ["aviso"], []))
         original = robo.recolher
         with tempfile.TemporaryDirectory() as pasta, mock.patch.object(robo, "PASTA", Path(pasta)), mock.patch.object(blogger.time, "sleep"), \
@@ -254,8 +254,8 @@ class Testes(unittest.TestCase):
             self.assertEqual((self.estados(), (Path(pasta) / "registo.json").exists()), ({}, False))
             for _ in range(2):
                 self.assertEqual(robo.main(["--blogger"]), 0)
-            self.assertEqual(self.estados(), {"Vaga 1": "DRAFT", "Curso 1": "DRAFT"})
-            self.assertEqual(set(json.loads((Path(pasta) / "registo.json").read_text(encoding="utf-8"))), {"jobicy:1", "yt:1"})
+            self.assertEqual(self.estados(), {"Vaga 1": "LIVE", "Curso 1": "LIVE", "Vaga 2": "DRAFT"})
+            self.assertEqual(set(json.loads((Path(pasta) / "registo.json").read_text(encoding="utf-8"))), {"jobicy:1", "jobicy:2", "yt:1"})
             relatorio = (Path(pasta) / "ensaio/relatorio.txt").read_text(encoding="utf-8")
             self.assertIn("himalayas: não vai para o blogue", relatorio)
             self.assertNotIn("SEGREDO", relatorio)
