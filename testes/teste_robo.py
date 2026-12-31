@@ -1,10 +1,11 @@
 """Testes do robô, sem internet. Correr: python testes/teste_robo.py"""
-import datetime as dt, json, sys, unittest, xml.etree.ElementTree as E
+import datetime as dt, json, sys, unittest, urllib.error, xml.etree.ElementTree as E
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "robo"))
 import empregos
 import detalhes
+import procurar
 import programas
 import robo
 
@@ -249,6 +250,27 @@ class Testes(unittest.TestCase):
         self.assertEqual(sum("CERTO" in x for x in detalhes.provar(tudo, cfg, "SEGREDO", lambda *a: certo)), 2)
         self.assertEqual(sum("FALHOU" in x for x in detalhes.provar(tudo, cfg, "SEGREDO", lambda *a: {})), 2)
         self.assertIn("falta", detalhes.provar(tudo, cfg, None, None)[0])
+
+    def test_procurar_cursos(self):
+        def pedir(url, par, cab):
+            nome = url.rsplit("/", 1)[-1]
+            if nome == "search":
+                if par["q"] == "falha":
+                    raise urllib.error.URLError("x")
+                return {"items": [{"id": {"playlistId": i}} for i in ("bom", "ja", "privada", "curta", "ingles", "partida")]}
+            if nome == "playlists":
+                return {"items": [{"id": i, "snippet": {"channelId": "c", "channelTitle": "Canal", "title": "Curso " + i}, "status": {"privacyStatus": "private" if i == "privada" else "public"},
+                                   "contentDetails": {"itemCount": 2 if i == "curta" else 12}} for i in par["id"].split(",")]}
+            if nome == "channels":
+                return {"items": [{"id": "c", "statistics": {"subscriberCount": "5"}}]}
+            if nome == "playlistItems":
+                return {"items": [{"contentDetails": {"videoId": f"{par['playlistId']}-{n}"}} for n in range(12)]}
+            return {"items": [{"id": v, "status": {"embeddable": not (v.startswith("partida") and v[-1] in "123"), "privacyStatus": "public"}, "statistics": {"viewCount": "7"},
+                               "snippet": {"title": "Aula", "publishedAt": "2025-01-01", "defaultAudioLanguage": "en" if v.startswith("ingles") else "pt-BR"},
+                               "contentDetails": {"duration": "PT10M"}} for v in par["id"].split(",")]}
+        r, avisos = procurar.procurar("k", {"ja"}, ["curso", "falha"], pedir)
+        self.assertEqual([(c["id"], c["aulas"], c["minutos"], c["seguidores"], c["ano"]) for c in r], [("bom", 12, 120, 5, "2025")])
+        self.assertEqual(len(avisos), 1)
 
     def test_oficiais(self):
         base = dict(CFG["fontes"]["oficiais"]["programas"][0])

@@ -1,0 +1,31 @@
+name: Procurar cursos
+# Só procura listas no YouTube. Não mexe no blogue.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: procurar
+jobs:
+  procurar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Procurar
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          set -o pipefail
+          python3 robo/procurar.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Guardar os candidatos num ramo à parte
+        run: |
+          cp robo/ensaio/candidatos.json "$RUNNER_TEMP/candidatos.json"
+          git config user.name "robo"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan candidatos
+          git rm -rfq .
+          cp "$RUNNER_TEMP/candidatos.json" candidatos.json
+          git add candidatos.json
+          git commit -qm "Candidatos a curso (apagar depois da escolha)"
+          git push -f origin candidatos
