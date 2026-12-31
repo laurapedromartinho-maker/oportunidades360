@@ -102,4 +102,4 @@ class H(BaseHTTPRequestHandler):
     elif any(x['url']==p for x in posts):b=page('post',dict(posts=[x for x in posts if x['url']==p],body=next(x for x in posts if x['url']==p).get('body') or "<div><p>Texto</p><p>Estado: <span data-estado='1'>?</span></p><a class='oficial' href='https://example.org/x'>Oficial</a></div>"))
     else:code=404;b=page('err',dict(posts=[]))
     s.send_response(code);s.send_header('Content-Type',ct+'; charset=utf-8');s.end_headers();s.wfile.write(b.encode())
-ThreadingHTTPServer(('127.0.0.1',int(sys.argv[2])),H).serve_forever()
+if __name__=='__main__':ThreadingHTTPServer(('127.0.0.1',int(sys.argv[2])),H).serve_forever()
