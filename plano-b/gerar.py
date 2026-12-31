@@ -3,6 +3,7 @@
 Uso: python plano-b/gerar.py <tema.xml> <publicacoes.json> <paginas.json> [--juntar robo/ensaio/previa.json] [endereço final]
 Os JSON são cópias dos feeds do Blogger. O resultado fica em plano-b/site.
 Com --juntar, entram também as novidades do ensaio do robô que já estão confirmadas e não são rascunho.
+Com --tudo, entram também as que falta confirmar, com um aviso. Só serve para ver neste computador: não aceita endereço final.
 Sem endereço final, o site sai marcado para os motores de busca não o mostrarem.
 """
 import datetime as dt, html, json, re, shutil, sys, unicodedata
@@ -18,7 +19,11 @@ MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro
 FEED = "'/feeds/posts/summary?alt=json&max-results=150&start-index='+i"
 MARCA = "CORPO-DA-PUBLICACAO"
 LOTE = 150
+AVISO = '<p class="por-confirmar"><strong>Por confirmar.</strong> Esta página só aparece na cópia deste computador.</p>'
 
+tudo = "--tudo" in sys.argv
+if tudo:
+    sys.argv.remove("--tudo")
 novas = ""
 if "--juntar" in sys.argv[:-1]:
     i = sys.argv.index("--juntar")
@@ -26,6 +31,8 @@ if "--juntar" in sys.argv[:-1]:
     del sys.argv[i:i + 2]
 if len(sys.argv) not in (4, 5):
     sys.exit(__doc__)
+if tudo and len(sys.argv) == 5:
+    sys.exit("--tudo inclui publicações por confirmar e não pode ser usado com o endereço final.")
 tema, f_pub, f_pag = sys.argv[1:4]
 base = sys.argv[4].rstrip("/") if len(sys.argv) == 5 else ""
 sys.argv = ["simulador", tema]
@@ -42,7 +49,7 @@ def caminho(e):
 def montar(titulo, etiquetas, url, data, mudou, corpo, miniatura=""):
     video = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]{11})(?![\w-])", corpo)
     capa = f"https://img.youtube.com/vi/{video[1]}/mqdefault.jpg" if video and video[1] != "videoseries" else re.sub(r"/default\.jpg$", "/mqdefault.jpg", miniatura)
-    texto = " ".join(html.unescape(re.sub(r"(?s)<(style|script).*?</\1>|<!--.*?-->|<[^>]+>", " ", corpo)).split())
+    texto = " ".join(html.unescape(re.sub(r"(?s)<(style|script).*?</\1>|<!--.*?-->|<[^>]+>", " ", corpo.replace(AVISO, ""))).split())
     return dict(title=titulo, labels=etiquetas, url=url, date=data, mudou=mudou, corpo=corpo, capa=capa, resumo=texto[:140].rsplit(" ", 1)[0] + "…" if len(texto) > 140 else texto)
 
 
@@ -50,8 +57,11 @@ def juntar(ficheiro, posts):
     """Novidades do ensaio do robô, só as confirmadas e que não são rascunho."""
     agora, usados, saida = dt.datetime.now(dt.timezone.utc), {p["url"] for p in posts}, []
     for x in json.loads(Path(ficheiro).read_text(encoding="utf-8")):
-        if x["rascunho"] or not x["confirmado"]:
+        falta = x["rascunho"] or not x["confirmado"]
+        if falta and not tudo:
             continue
+        if falta:
+            x["body"] = "<div>" + AVISO + x["body"].removeprefix("<div>")
         nome = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", x["title"]).encode("ascii", "ignore").decode().lower())[:60].strip("-")
         url = base_url = f"/{agora:%Y/%m}/{nome}"
         n = 2
