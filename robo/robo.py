@@ -135,7 +135,7 @@ def ler_youtube(cfg, agora):
         saida.append(dict(id="yt:" + lista["id"], fonte="YouTube", canal=info["canal"], titulo=lista["titulo"],
                           url="https://www.youtube.com/playlist?list=" + lista["id"], area=lista["area"],
                           nivel=lista["nivel"], minutos=info["minutos"], aulas=info["aulas"], resumo=lista["resumo"],
-                          lingua=lista["lingua"], incorporar=lista["id"], primeira=info.get("primeira"), confirmado=bool(chave)))
+                          lingua=lista["lingua"], incorporar=lista["id"], primeira=info.get("primeira"), lista_aulas=info.get("lista"), confirmado=bool(chave)))
     if not chave:
         avisos.append("YouTube: sem YOUTUBE_API_KEY. Só confirmei que as listas existem; falta confirmar se todas as aulas são públicas e incorporáveis.")
     if not saida and not invalidos:
@@ -168,18 +168,20 @@ def confirmar_lista(lista, chave, pedir=obter_json):
         pagina = d.get("nextPageToken")
         if not pagina:
             break
-    bons, segundos, visiveis = 0, 0, set()
+    bons, segundos, visiveis = 0, 0, {}
     for i in range(0, len(videos), 50):
-        d = pedir(api + "videos", {"part": "status,contentDetails", "id": ",".join(videos[i:i + 50])}, cab)
+        d = pedir(api + "videos", {"part": "snippet,status,contentDetails", "id": ",".join(videos[i:i + 50])}, cab)
         for v in d.get("items", []):
             if v["status"].get("embeddable") and v["status"].get("privacyStatus") == "public":
                 bons += 1
-                visiveis.add(v["id"])
-                segundos += minutos_iso(v["contentDetails"].get("duration"))
+                tempo = minutos_iso(v["contentDetails"].get("duration"))
+                visiveis[v["id"]] = [v["id"], limpar(v.get("snippet", {}).get("title")) or "Aula", tempo]
+                segundos += tempo
     if not videos or bons < 0.9 * len(videos):
         raise Indisponivel(f"só {bons} de {len(videos)} aulas são públicas e incorporáveis")
     return dict(canal=limpar(itens[0]["snippet"]["channelTitle"]), aulas=bons, minutos=segundos // 60,
-                primeira=next(v for v in videos if v in visiveis))
+                primeira=next(v for v in videos if v in visiveis),
+                lista=[visiveis[v] for v in dict.fromkeys(videos) if v in visiveis])
 
 
 FONTES = {"youtube": ler_youtube, "himalayas": ler_himalayas, "jobicy": ler_jobicy, "oficiais": ler_oficiais, "erasmus": ler_erasmus,
@@ -261,6 +263,25 @@ def corpo_programa(c):
             "Desconfie de quem pedir dinheiro para garantir uma vaga.</p></div></div>")
 
 
+def aulas(c):
+    """Todas as aulas. Cada ligação abre no leitor da página (target), sem precisar de código no tema.
+
+    O YouTube exige miniaturas de 120x70 ou mais e o leitor à vista quando começa: por isso ele fica fixo enquanto se percorre a lista.
+    """
+    if not c.get("lista_aulas"):
+        return ""
+    linhas = []
+    for n, (video, titulo, segundos) in enumerate(c["lista_aulas"], 1):
+        h, resto = divmod(segundos, 3600)
+        tempo = (f"{h}:{resto // 60:02}" if h else str(resto // 60)) + f":{resto % 60:02}"
+        linhas.append(f"<li style='border-bottom:1px solid rgba(0,0,0,.12)'><a href='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}&amp;autoplay=1' target='aulas' "
+                      "style='display:flex;gap:14px;align-items:center;padding:10px 4px;text-decoration:none'>"
+                      f"<img src='https://i.ytimg.com/vi/{escape(video)}/mqdefault.jpg' alt='' width='128' height='72' loading='lazy' style='width:128px;height:72px;flex:none;border-radius:10px;object-fit:cover'/>"
+                      f"<span>{n}. {escape(titulo)}<br/><small>{tempo}</small></span></a></li>")
+    return (f"<h2>Todas as aulas ({len(linhas)})</h2><p>Toque numa aula para a ver aqui mesmo. Os vídeos são do YouTube.</p>"
+            "<ol style='list-style:none;padding:0;max-height:440px;overflow-y:auto'>" + "".join(linhas) + "</ol>")
+
+
 def corpo(c):
     if c.get("tipo") == "programa":
         return corpo_programa(c)
@@ -271,13 +292,14 @@ def corpo(c):
               ("Onde", c["fonte"])]
     ficha = "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in linhas if v)
     ficha += "<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
-    h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else "", f"<dl class='ficha'>{ficha}</dl>"]
+    h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else ""]
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
         video = c.get("primeira") or "videoseries"
-        h.append("<iframe title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;border:0;margin-bottom:1.2em' loading='lazy' "
-                 "referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
-                 f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>")
+        h.append("<div><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0;position:sticky;top:96px;z-index:1' loading='lazy' "
+                 "allow='autoplay; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
+                 f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>" + aulas(c) + "</div>")
+    h.append(f"<h2>Sobre o curso</h2><dl class='ficha'>{ficha}</dl>")
     h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso {'no YouTube' if c['fonte'] == 'YouTube' else 'em ' + escape(c['fonte'])}</a></p>")
     h.append("<div class='aviso'><p>O portal apenas divulga este curso. As condições e os certificados são definidos por quem o oferece. "
              "Confirme-os na página oficial.</p></div>")

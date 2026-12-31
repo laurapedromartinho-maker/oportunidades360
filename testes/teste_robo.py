@@ -83,7 +83,9 @@ class Testes(unittest.TestCase):
         r = robo.confirmar_lista("x", "k", api())
         self.assertEqual((r["aulas"], r["minutos"]), (60, 630))
         self.assertEqual(r["primeira"], "0")
+        self.assertEqual((len(r["lista"]), r["lista"][0][0]), (60, "0"))
         r = robo.confirmar_lista("x", "k", api(maus=6))
+        self.assertEqual((len(r["lista"]), r["lista"][0][0]), (54, "6"))
         self.assertEqual((r["aulas"], r["primeira"]), (54, "6"))
         for mau in (api("private"), api(maus=7), api(total=0)):
             with self.assertRaises(ValueError):
@@ -98,6 +100,13 @@ class Testes(unittest.TestCase):
         self.assertIn("/embed/videoseries?list=PL1", robo.corpo(c))
         self.assertIn("/embed/abc?list=PL1", robo.corpo({**c, "primeira": "abc"}))
         self.assertIn("Abrir o curso no YouTube<", robo.corpo(c))
+        com = robo.corpo({**c, "primeira": "abc", "lista_aulas": [["abc", "Aula <1> & 'x'", 65], ["d", "Longa", 3725]]})
+        x = E.fromstring(com)
+        self.assertEqual([a.get("target") for a in x.iter("a")][:2], ["aulas", "aulas"])
+        self.assertEqual(x.find(".//iframe").get("name"), "aulas")
+        texto = "".join(x.itertext())
+        for t in ("Todas as aulas (2)", "1. Aula <1> & 'x'", "1:05", "1:02:05"):
+            self.assertIn(t, texto)
         self.assertEqual(robo.problemas(c), [])
         self.assertTrue(robo.problemas({**c, "area": "Outra"}))
 

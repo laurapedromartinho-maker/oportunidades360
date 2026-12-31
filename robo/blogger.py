@@ -224,4 +224,7 @@ def versao(c):
 
 def dados(c):
     """O que pode mudar num curso do YouTube."""
-    return [c.get("canal"), c.get("aulas"), c.get("minutos"), c.get("primeira")]
+    base = [c.get("canal"), c.get("aulas"), c.get("minutos"), c.get("primeira")]
+    if c.get("lista_aulas"):
+        base.append(hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
+    return base
