@@ -103,8 +103,8 @@ class Blogger:
         return self.pedir("POST", "/posts", [("isDraft", "true" if rascunho else "false")],
                           {"kind": "blogger#post", "title": titulo, "content": corpo, "labels": etiquetas}, repetir=False)
 
-    def actualizar(self, post, corpo, etiquetas=None):
-        return self.pedir("PATCH", "/posts/" + post, (), {"content": corpo, **({"labels": etiquetas} if etiquetas else {})})
+    def actualizar(self, post, corpo, etiquetas=None, titulo=None):
+        return self.pedir("PATCH", "/posts/" + post, (), {"content": corpo, **({"labels": etiquetas} if etiquetas else {}), **({"title": titulo} if titulo else {})})
 
     def passar_a_rascunho(self, post):
         return self.pedir("POST", f"/posts/{post}/revert")
@@ -180,8 +180,8 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
                 continue
             r, c = registo[ident], atuais.get(ident)
             if c and c["confirmado"]:
-                novo = marcar(preparar(c)["body"], ident)
-                if r.get("dados") == dados(c) or tentar(f"dados renovados: {p['title']}", lambda: blog.actualizar(p["id"], novo)) is not None:
+                novo = preparar(c)
+                if r.get("dados") == dados(c) or tentar(f"dados renovados: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"], novo["title"])) is not None:
                     r.update(visto=hoje, dados=dados(c))
             elif p.get("status") == "LIVE" and (ident in invalidos or r.get("visto", r["criado"]) < limite):
                 tentar(f"passou a rascunho (o curso já não se pode confirmar): {p['title']}", lambda: blog.passar_a_rascunho(p["id"]))
@@ -265,7 +265,7 @@ def dados(c):
     base = [c.get("canal"), c.get("aulas"), c.get("minutos"), c.get("primeira")]
     if c.get("lista_aulas"):
         # O número muda quando muda o aspecto da lista, para os cursos já publicados se actualizarem
-        base.append("4:" + hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
+        base.append("5:" + hashlib.sha256(json.dumps([c["titulo"], c["lista_aulas"]], ensure_ascii=False).encode()).hexdigest()[:12])
     if c.get("percurso"):
         base.append("p3:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
     return base

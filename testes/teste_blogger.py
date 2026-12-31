@@ -183,6 +183,7 @@ class Testes(unittest.TestCase):
         self.correr([curso(aulas=12), curso(3)], dias=1, invalidos=["yt:2"])
         self.assertIn(">12</dd>", self.s.posts["1"]["content"])
         self.assertIn('data-robo="yt:1"', self.s.posts["1"]["content"])
+        self.assertIn("Canal: C", self.s.posts["1"]["labels"])
         self.assertEqual(self.estados(), {"Curso 1": "LIVE", "Curso 2": "DRAFT", "Curso 3": "LIVE"})
         self.assertEqual([m for m, _ in self.s.pedidos[antes:] if m != "GET"], ["PATCH", "POST"])
         # Uma falha passageira do YouTube não retira nada; mais de 25 dias sem confirmar, sim
@@ -190,6 +191,14 @@ class Testes(unittest.TestCase):
         self.assertEqual(self.estados()["Curso 1"], "LIVE")
         self.correr([], dias=27)
         self.assertEqual(self.estados()["Curso 1"], "DRAFT")
+
+    def test_titulo_e_canal_seguem_o_dono(self):
+        aulas = [["a", "Aula", 60]]
+        self.correr([curso(lista_aulas=aulas)])
+        self.s.posts["1"]["labels"] = ["Cursos"]
+        self.correr([curso(lista_aulas=aulas, titulo="👶 NÍVEL 0 | GRÁTIS", canal="Matheus ⚡️")], dias=1)
+        self.assertEqual(self.s.posts["1"]["title"], "👶 NÍVEL 0 | GRÁTIS")
+        self.assertIn("Canal: Matheus ⚡️", self.s.posts["1"]["labels"])
 
     def test_limite_de_velocidade_espera_e_continua(self):
         pausas = []

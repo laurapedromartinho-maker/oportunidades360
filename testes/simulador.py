@@ -23,7 +23,7 @@ if len(sys.argv)>3:posts=[dict(title=p['title'],labels=p['labels'],body=p['body'
 root=E.parse(TH).getroot()
 inc={i.get('id'):i for i in root.iter(B+'includable')}
 def cond(c,v,ctx):
-  tbl={'data:view.isHomepage':v=='home','data:view.isError':v=='err','data:view.isPost':v=='post','data:view.isPage':v=='page','data:posts.empty':not ctx['posts'],'data:view.search.label':ctx.get('label'),'data:view.search.query':ctx.get('query')}
+  tbl={'data:view.isHomepage':v=='home','data:view.isError':v=='err','data:view.isPost':v=='post','data:view.isPage':v=='page','data:posts.empty':not ctx['posts'],'data:view.search.label':ctx.get('label'),'data:view.search.label == "Cursos"':ctx.get('label')=='Cursos','data:view.search.query':ctx.get('query')}
   return bool(tbl.get(c,False))
 def val(p,ctx):
   po=ctx.get('post') or {}
@@ -84,6 +84,9 @@ class H(BaseHTTPRequestHandler):
     if p.startswith('/feeds'):
       ct='application/json';i=int(q['start-index'][0])-1
       en=[{'title':{'$t':x['title']},'link':[{'rel':'alternate','href':'http://'+s.headers['Host']+x['url']}],'published':{'$t':x['date']},'summary':{'$t':x.get('resumo','Resumo')},'category':[{'term':l} for l in x['labels']]} for x in posts[i:i+150]]
+      for e,x in zip(en,posts[i:i+150]):
+        v=re.search(r'youtube\.com/embed/([\w-]{11})',x.get('body',''))
+        if v:e['media$thumbnail']={'url':'https://img.youtube.com/vi/'+v[1]+'/default.jpg'}
       b=json.dumps({'feed':{'entry':en,'openSearch$totalResults':{'$t':str(len(posts))}}})
     elif p=='/verificar.js':ct='text/javascript';b=open(__file__.replace('simulador.py','verificar.js'),encoding='utf8').read()
     elif p=='/':b=page('home',dict(posts=posts[:6]))

@@ -112,6 +112,8 @@ class Testes(unittest.TestCase):
         self.assertIsNone(x.find(".//script"))
         self.assertEqual(x.find(".//a").get("href"), c["url"])
         self.assertEqual(robo.etiquetas(c), ["Cursos", "Área: Línguas", "Nível: Iniciante", "Modalidade: Online", "Prazo: Contínuo"])
+        d = dict(c, id="a", canal="Obra & Cia ⚡️", percurso=dict(nome="Aprender inglês", passos=[dict(id="outro"), dict(id="a")]))
+        self.assertEqual(robo.etiquetas(d)[5:], ["Canal: Obra & Cia ⚡️", "Percurso: Aprender inglês 2 de 2"])
         self.assertIn("/embed/videoseries?list=PL1", robo.corpo(c))
         self.assertIn("/embed/abc?list=PL1", robo.corpo({**c, "primeira": "abc"}))
         self.assertIn("Abrir o curso no YouTube<", robo.corpo(c))
@@ -132,6 +134,16 @@ class Testes(unittest.TestCase):
             self.assertIn(t, texto)
         self.assertEqual(robo.problemas(c), [])
         self.assertTrue(robo.problemas({**c, "area": "Outra"}))
+
+    def test_etiquetas_dos_cursos_cabem_no_blogger(self):
+        y = json.loads((Path(robo.__file__).parent / "config.json").read_text(encoding="utf-8"))["fontes"]["youtube"]
+        areas = {x["id"]: x for x in y["listas"]}
+        for p in y["percursos"]:
+            passos = [dict(id=s["id"]) for s in p["passos"]]
+            for s in p["passos"]:
+                e = robo.etiquetas(dict(id=s["id"], area=areas[s["id"]]["area"], nivel="Intermédio", canal=s["canal"], percurso=dict(nome=p["nome"], passos=passos)))
+                self.assertLessEqual(sum(map(len, e)) + 2 * len(e), robo.MAX_LETRAS, e)
+                self.assertFalse(any("," in x for x in e))
 
     def test_recolha(self):
         def boa(c, a): return [dict(id=i, titulo=i, area="Línguas", fonte="F", url="u") for i in ("1", "2", "2")]

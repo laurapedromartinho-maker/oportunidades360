@@ -139,8 +139,9 @@ def ler_youtube(cfg, agora):
             fora = len(info["lista"]) - ate
             info["lista"] = info["lista"][:ate]
             info.update(aulas=ate, minutos=sum(x[2] for x in info["lista"]) // 60)
-        saida.append(dict(id="yt:" + lista["id"], fonte="YouTube", canal=info["canal"], titulo=lista["titulo"],
-                          url="https://www.youtube.com/playlist?list=" + lista["id"], area=lista["area"],
+        saida.append(dict(id="yt:" + lista["id"], fonte="YouTube", canal=info["canal"],
+                          titulo=info.get("titulo") or lista["titulo"],  # como o dono o escreveu no YouTube
+                                                   url="https://www.youtube.com/playlist?list=" + lista["id"], area=lista["area"],
                           nivel=lista["nivel"], minutos=info["minutos"], aulas=info["aulas"], resumo=lista["resumo"],
                           lingua=lista["lingua"], incorporar=lista["id"], primeira=info.get("primeira"), lista_aulas=info.get("lista"), fora_da_lista=fora, confirmado=bool(chave)))
     if not chave:
@@ -156,7 +157,7 @@ class Indisponivel(ValueError):
 
 def previa_lista(lista):
     d = obter_json("https://www.youtube.com/oembed", {"format": "json", "url": "https://www.youtube.com/playlist?list=" + lista})
-    return dict(canal=limpar(d["author_name"]), aulas=None, minutos=None)
+    return dict(titulo=limpar(d.get("title")), canal=limpar(d["author_name"]), aulas=None, minutos=None)
 
 
 def confirmar_lista(lista, chave, pedir=obter_json):
@@ -186,7 +187,7 @@ def confirmar_lista(lista, chave, pedir=obter_json):
                 segundos += tempo
     if not videos or bons < 0.9 * len(videos):
         raise Indisponivel(f"só {bons} de {len(videos)} aulas são públicas e incorporáveis")
-    return dict(canal=limpar(itens[0]["snippet"]["channelTitle"]), aulas=bons, minutos=segundos // 60,
+    return dict(titulo=limpar(itens[0]["snippet"].get("title")), canal=limpar(itens[0]["snippet"]["channelTitle"]), aulas=bons, minutos=segundos // 60,
                 primeira=next(v for v in videos if v in visiveis),
                 lista=[visiveis[v] for v in dict.fromkeys(videos) if v in visiveis])
 
@@ -213,6 +214,17 @@ def etiquetas(c):
          "Prazo: " + (c.get("prazo") or "Contínuo")]
     if c.get("nivel"):
         e.insert(2, "Nível: " + c["nivel"])
+    if c.get("canal") and "," not in c["canal"]:
+        # Para o cartão dizer de quem é o curso, com o nome tal como está no YouTube. A vírgula separaria etiquetas no Blogger
+        e.append("Canal: " + c["canal"])
+    p = c.get("percurso")
+    if p:
+        # Para a página dos cursos seguir a ordem do percurso
+        passo = next(n for n, s in enumerate(p["passos"], 1) if s["id"] == c["id"])
+        e.append(f"Percurso: {p['nome']} {passo} de {len(p['passos'])}")
+    # Um nome de canal muito comprido não pode impedir a publicação: continua na página do curso
+    if sum(map(len, e)) > MAX_LETRAS:
+        e = [x for x in e if not x.startswith("Canal: ")]
     return e
 
 
@@ -353,11 +365,13 @@ def corpo(c):
     dt_, dd = "<dt style='margin:0;padding:9px 0;border:0;font-weight:700'>", "<dd style='margin:0;padding:9px 0;border:0;overflow-wrap:anywhere'>"
     ficha = "".join(f"{dt_}{k}</dt>{dd}{escape(str(v))}</dd>" for k, v in linhas if v)
     ficha += f"{dt_}Estado</dt>{dd}<span data-estado='1'>Aberto</span></dd>"
+    dono = (f"<strong>Os vídeos não são nossos.</strong> Pertencem ao canal {escape(c['canal'])}, no YouTube, onde estão publicados. O portal só os organiza e mostra aqui."
+            if c["fonte"] == "YouTube" and c.get("canal") else "O portal apenas divulga este curso.")
     h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else "",
          "<div style='display:flex;flex-wrap:wrap;gap:20px;margin:1.4em 0 1.8em'>", percurso(c),
          "<div style='flex:1 1 280px;min-width:0;box-sizing:border-box;padding:clamp(18px,3vw,28px);border-radius:24px;border:2px solid #E3E8E9'><h2 style='margin:0 0 .3em'>Sobre o curso</h2>"
          f"<dl class='ficha' style='display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;margin:0;border:0'>{ficha}</dl>"
-         "<p style='margin:1em 0 0;padding-top:1em;border-top:1px solid #E3E8E9;font-size:.92em;line-height:1.5'>O portal apenas divulga este curso. As condições e os certificados "
+         "<p style='margin:1em 0 0;padding-top:1em;border-top:1px solid #E3E8E9;font-size:.92em;line-height:1.5'>" + dono + " As condições e os certificados "
          "são definidos por quem o oferece. Confirme-os na página oficial.</p></div></div>"]
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
@@ -450,7 +464,7 @@ def main(argumentos=()):
             del grupos[n]
     relatorio += completar(grupos, tudo_lido, escritos, cfg["detalhes"], None if so_actualizar else os.environ.get("GEMINI_API_KEY"), enviar)
     yt = cfg["fontes"]["youtube"]
-    percursos, titulos = yt.get("percursos", []), {x["id"]: x["titulo"] for x in yt["listas"]}
+    percursos, titulos = yt.get("percursos", []), {x["id"]: tudo_lido.get("yt:" + x["id"], x)["titulo"] for x in yt["listas"]}
     ligar_percursos(percursos, tudo_lido, titulos, invalidos=invalidos)
     fila = [c for g in grupos.values() for c in g]
     dia = intercalar([[c for c in g if not c.get("rascunho")] for g in grupos.values()], cfg["maximo_por_dia"])
