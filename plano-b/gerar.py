@@ -1,10 +1,11 @@
 """Plano B: gera o portal inteiro em ficheiros simples, sem o Blogger, com o mesmo tema.
 
-Uso: python plano-b/gerar.py <tema.xml> <publicacoes.json> <paginas.json> [endereço final]
+Uso: python plano-b/gerar.py <tema.xml> <publicacoes.json> <paginas.json> [--juntar robo/ensaio/previa.json] [endereço final]
 Os JSON são cópias dos feeds do Blogger. O resultado fica em plano-b/site.
+Com --juntar, entram também as novidades do ensaio do robô que já estão confirmadas e não são rascunho.
 Sem endereço final, o site sai marcado para os motores de busca não o mostrarem.
 """
-import html, json, re, shutil, sys
+import datetime as dt, html, json, re, shutil, sys, unicodedata
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -18,6 +19,11 @@ FEED = "'/feeds/posts/summary?alt=json&max-results=150&start-index='+i"
 MARCA = "CORPO-DA-PUBLICACAO"
 LOTE = 150
 
+novas = ""
+if "--juntar" in sys.argv[:-1]:
+    i = sys.argv.index("--juntar")
+    novas = sys.argv[i + 1]
+    del sys.argv[i:i + 2]
 if len(sys.argv) not in (4, 5):
     sys.exit(__doc__)
 tema, f_pub, f_pag = sys.argv[1:4]
@@ -33,21 +39,38 @@ def caminho(e):
     return re.sub(r"\.html$", "", urlsplit(u).path)
 
 
+def montar(titulo, etiquetas, url, data, mudou, corpo, miniatura=""):
+    video = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]{11})(?![\w-])", corpo)
+    capa = f"https://img.youtube.com/vi/{video[1]}/mqdefault.jpg" if video and video[1] != "videoseries" else re.sub(r"/default\.jpg$", "/mqdefault.jpg", miniatura)
+    texto = " ".join(html.unescape(re.sub(r"(?s)<(style|script).*?</\1>|<!--.*?-->|<[^>]+>", " ", corpo)).split())
+    return dict(title=titulo, labels=etiquetas, url=url, date=data, mudou=mudou, corpo=corpo, capa=capa, resumo=texto[:140].rsplit(" ", 1)[0] + "…" if len(texto) > 140 else texto)
+
+
+def juntar(ficheiro, posts):
+    """Novidades do ensaio do robô, só as confirmadas e que não são rascunho."""
+    agora, usados, saida = dt.datetime.now(dt.timezone.utc), {p["url"] for p in posts}, []
+    for x in json.loads(Path(ficheiro).read_text(encoding="utf-8")):
+        if x["rascunho"] or not x["confirmado"]:
+            continue
+        nome = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", x["title"]).encode("ascii", "ignore").decode().lower())[:60].strip("-")
+        url = base_url = f"/{agora:%Y/%m}/{nome}"
+        n = 2
+        while url in usados:
+            url, n = f"{base_url}-{n}", n + 1
+        usados.add(url)
+        data = agora.isoformat(timespec="seconds")
+        saida.append(montar(x["title"], x["labels"], url, data, data, x["body"]))
+    return saida + posts
+
+
 def ler(ficheiro):
     saida = []
     for e in json.loads(Path(ficheiro).read_text(encoding="utf-8"))["feed"].get("entry", []):
-        corpo = e["content"]["$t"]
-        video = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]{11})(?![\w-])", corpo)
-        capa = f"https://img.youtube.com/vi/{video[1]}/mqdefault.jpg" if video and video[1] != "videoseries" else ""
-        if not capa and "media$thumbnail" in e:
-            capa = re.sub(r"/default\.jpg$", "/mqdefault.jpg", e["media$thumbnail"]["url"])
-        texto = " ".join(html.unescape(re.sub(r"(?s)<(style|script).*?</\1>|<[^>]+>", " ", corpo)).split())
-        saida.append(dict(title=e["title"]["$t"], labels=[c["term"] for c in e.get("category", [])], url=caminho(e), date=e["published"]["$t"],
-                          mudou=e["updated"]["$t"], corpo=corpo, capa=capa, resumo=texto[:140].rsplit(" ", 1)[0] + "…" if len(texto) > 140 else texto))
+        saida.append(montar(e["title"]["$t"], [c["term"] for c in e.get("category", [])], caminho(e), e["published"]["$t"], e["updated"]["$t"], e["content"]["$t"], e.get("media$thumbnail", {}).get("url", "")))
     return saida
-
-
 posts, paginas = ler(f_pub), ler(f_pag)
+if novas:
+    posts = juntar(novas, posts)
 val0, cond0 = sim.val, sim.cond
 
 
