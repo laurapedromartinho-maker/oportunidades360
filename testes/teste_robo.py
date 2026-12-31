@@ -29,7 +29,7 @@ def api(privacidade="public", total=60, maus=0):
             i = int(par.get("pageToken", 0))
             d = {"items": [{"contentDetails": {"videoId": str(n)}} for n in range(i, min(i + 50, total))]}
             return {**d, "nextPageToken": str(i + 50)} if i + 50 < total else d
-        return {"items": [{"status": {"embeddable": int(v) >= maus, "privacyStatus": "public"}, "contentDetails": {"duration": "PT10M30S"}} for v in par["id"].split(",")]}
+        return {"items": [{"id": v, "status": {"embeddable": int(v) >= maus, "privacyStatus": "public"}, "contentDetails": {"duration": "PT10M30S"}} for v in par["id"].split(",")]}
     return pedir
 
 
@@ -81,7 +81,9 @@ class Testes(unittest.TestCase):
     def test_youtube(self):
         r = robo.confirmar_lista("x", "k", api())
         self.assertEqual((r["aulas"], r["minutos"]), (60, 630))
-        self.assertEqual(robo.confirmar_lista("x", "k", api(maus=6))["aulas"], 54)
+        self.assertEqual(r["primeira"], "0")
+        r = robo.confirmar_lista("x", "k", api(maus=6))
+        self.assertEqual((r["aulas"], r["primeira"]), (54, "6"))
         for mau in (api("private"), api(maus=7), api(total=0)):
             with self.assertRaises(ValueError):
                 robo.confirmar_lista("x", "k", mau)
@@ -92,6 +94,9 @@ class Testes(unittest.TestCase):
         self.assertIsNone(x.find(".//script"))
         self.assertEqual(x.find(".//a").get("href"), c["url"])
         self.assertEqual(robo.etiquetas(c), ["Cursos", "Área: Línguas", "Nível: Iniciante", "Modalidade: Online", "Prazo: Contínuo"])
+        self.assertIn("/embed/videoseries?list=PL1", robo.corpo(c))
+        self.assertIn("/embed/abc?list=PL1", robo.corpo({**c, "primeira": "abc"}))
+        self.assertIn("Abrir o curso no YouTube<", robo.corpo(c))
         self.assertEqual(robo.problemas(c), [])
         self.assertTrue(robo.problemas({**c, "area": "Outra"}))
 

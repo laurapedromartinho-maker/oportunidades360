@@ -50,6 +50,7 @@ jobs:
               git config user.name "robo"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
               git commit -m "Registo do robô"
+              git pull --rebase
               git push
             fi
           fi

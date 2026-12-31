@@ -207,4 +207,4 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
 
 def dados(c):
     """O que pode mudar num curso do YouTube."""
-    return [c.get("canal"), c.get("aulas"), c.get("minutos")]
+    return [c.get("canal"), c.get("aulas"), c.get("minutos"), c.get("primeira")]

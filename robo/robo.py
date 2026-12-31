@@ -133,7 +133,7 @@ def ler_youtube(cfg, agora):
         saida.append(dict(id="yt:" + lista["id"], fonte="YouTube", canal=info["canal"], titulo=lista["titulo"],
                           url="https://www.youtube.com/playlist?list=" + lista["id"], area=lista["area"],
                           nivel=lista["nivel"], minutos=info["minutos"], aulas=info["aulas"], resumo=lista["resumo"],
-                          lingua=lista["lingua"], incorporar=lista["id"], confirmado=bool(chave)))
+                          lingua=lista["lingua"], incorporar=lista["id"], primeira=info.get("primeira"), confirmado=bool(chave)))
     if not chave:
         avisos.append("YouTube: sem YOUTUBE_API_KEY. Só confirmei que as listas existem; falta confirmar se todas as aulas são públicas e incorporáveis.")
     if not saida and not invalidos:
@@ -166,16 +166,18 @@ def confirmar_lista(lista, chave, pedir=obter_json):
         pagina = d.get("nextPageToken")
         if not pagina:
             break
-    bons, segundos = 0, 0
+    bons, segundos, visiveis = 0, 0, set()
     for i in range(0, len(videos), 50):
         d = pedir(api + "videos", {"part": "status,contentDetails", "id": ",".join(videos[i:i + 50])}, cab)
         for v in d.get("items", []):
             if v["status"].get("embeddable") and v["status"].get("privacyStatus") == "public":
                 bons += 1
+                visiveis.add(v["id"])
                 segundos += minutos_iso(v["contentDetails"].get("duration"))
     if not videos or bons < 0.9 * len(videos):
         raise Indisponivel(f"só {bons} de {len(videos)} aulas são públicas e incorporáveis")
-    return dict(canal=limpar(itens[0]["snippet"]["channelTitle"]), aulas=bons, minutos=segundos // 60)
+    return dict(canal=limpar(itens[0]["snippet"]["channelTitle"]), aulas=bons, minutos=segundos // 60,
+                primeira=next(v for v in videos if v in visiveis))
 
 
 FONTES = {"youtube": ler_youtube, "himalayas": ler_himalayas, "jobicy": ler_jobicy, "oficiais": ler_oficiais, "erasmus": ler_erasmus,
@@ -244,10 +246,12 @@ def corpo(c):
     ficha += "<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
     h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else "", f"<dl class='ficha'>{ficha}</dl>"]
     if c.get("incorporar"):
+        # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
+        video = c.get("primeira") or "videoseries"
         h.append("<iframe title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;border:0;margin-bottom:1.2em' loading='lazy' "
                  "referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
-                 f"src='https://www.youtube.com/embed/videoseries?list={escape(c['incorporar'])}'></iframe>")
-    h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso em {escape(c['fonte'])}</a></p>")
+                 f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>")
+    h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso {'no YouTube' if c['fonte'] == 'YouTube' else 'em ' + escape(c['fonte'])}</a></p>")
     h.append("<div class='aviso'><p>O portal apenas divulga este curso. As condições e os certificados são definidos por quem o oferece. "
              "Confirme-os na página oficial.</p></div>")
     return "<div>" + "".join(h) + "</div>"
