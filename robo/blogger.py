@@ -251,5 +251,5 @@ def dados(c):
         # O número muda quando muda o aspecto da lista, para os cursos já publicados se actualizarem
         base.append("3:" + hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
     if c.get("percurso"):
-        base.append("p1:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
+        base.append("p2:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
     return base

@@ -274,7 +274,7 @@ def percurso(c):
     """O caminho de cursos, por ordem, com o passo desta página em destaque."""
     p = c.get("percurso")
     if not p:
-        return "", ""
+        return ""
     aqui = next(n for n, s in enumerate(p["passos"]) if s["id"] == c["id"])
     linhas = []
     for n, s in enumerate(p["passos"]):
@@ -282,18 +282,24 @@ def percurso(c):
         estado = "Está neste curso" if atual else "Em breve no portal" if not s["url"] else "A seguir" if n == aqui + 1 else ""
         bola = ("background:#FFC83D;border:3px solid #FFC83D" if atual else "background:#fff;border:3px solid #FFC83D" if s["url"] else "background:#fff;border:3px dashed #C9CFD1")
         dentro = (f"<strong style='display:block;line-height:1.35{';text-decoration:underline;text-underline-offset:3px' if s['url'] and not atual else ''}'>{escape(s['titulo'])}</strong><span style='display:block;line-height:1.5'>{escape(s['nota'])}</span>"
-                  + (f"<small style='display:block'>Canal: {escape(s['canal'])}</small>" if s.get("canal") else "")
-                  + (f"<small style='display:inline-block;margin-top:6px;padding:2px 12px;border-radius:99px;font-weight:700;color:#0B2B33;background:{'#FFC83D' if atual else '#fff'}'>{estado}</small>" if estado else ""))
+                  + (f"<small style='margin-right:10px'>Canal: {escape(s['canal'])}</small>" if s.get("canal") else "")
+                  + (f"<small style='display:inline-block;margin-top:4px;padding:2px 12px;border-radius:99px;font-weight:700;color:#0B2B33;background:{'#FFC83D' if atual else '#fff'}'>{estado}</small>" if estado else ""))
         if s["url"] and not atual:
             dentro = f"<a href='{escape(s['url'])}' style='display:block;color:inherit;text-decoration:none'>{dentro}</a>"
-        linha = "" if ultimo else "<span style='position:absolute;left:22px;top:48px;bottom:0;width:4px;background:#FFC83D'></span>"
-        linhas.append(f"<li style='position:relative;margin:0;padding:0 0 {0 if ultimo else 28}px 68px;min-height:48px'{' aria-current=' + chr(39) + 'step' + chr(39) if atual else ''}>{linha}"
-                      f"<span style='position:absolute;left:0;top:0;width:48px;height:48px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0B2B33;{bola}'>{n + 1}</span>{dentro}</li>")
-    aviso = f"<p><a href='#percurso' style='font-weight:700'>Passo {aqui + 1} de {len(p['passos'])} do percurso: {escape(p['nome'])}</a></p>"
-    bloco = (f"<div id='percurso' style='scroll-margin-top:110px;margin:2em 0;padding:clamp(20px,4vw,36px);border-radius:24px;background:#FFF4D6;color:#0B2B33'>"
-             f"<h2 style='margin-top:0'>Percurso: {escape(p['nome'])}</h2><p>{escape(p['frase'])} Siga os cursos por esta ordem.</p>"
-             "<ol style='list-style:none;margin:0;padding:0'>" + "".join(linhas) + "</ol></div>")
-    return aviso, bloco
+        linha = "" if ultimo else "<span style='position:absolute;left:18px;top:40px;bottom:0;width:4px;background:#FFC83D'></span>"
+        linhas.append(f"<li style='position:relative;margin:0;padding:0 0 {0 if ultimo else 18}px 60px;min-height:40px'{' aria-current=' + chr(39) + 'step' + chr(39) if atual else ''}>{linha}"
+                      f"<span style='position:absolute;left:0;top:0;width:40px;height:40px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0B2B33;{bola}'>{n + 1}</span>{dentro}</li>")
+    # Fica antes do leitor: quem chega a meio do percurso tem de o saber antes de começar a ver
+    if aqui == 0:
+        aviso = "Está no primeiro curso. Pode começar já."
+    else:
+        inicio = next((s for s in p["passos"][:aqui] if s["url"]), None)
+        aviso = f"<strong>Atenção: este é o passo {aqui + 1} de {len(p['passos'])}.</strong> Se está a começar, "
+        aviso += (f"veja primeiro <a href='{escape(inicio['url'])}' style='color:inherit;font-weight:700'>{escape(inicio['titulo'])}</a>." if inicio
+                  else "espere pelos passos anteriores, que saem em breve.")
+    return (f"<div id='percurso' style='margin:1.4em 0 1.8em;padding:clamp(18px,3vw,28px);border-radius:24px;background:#FFF4D6;color:#0B2B33'>"
+            f"<h2 style='margin:0 0 .3em'>Percurso: {escape(p['nome'])}</h2><p style='margin:0 0 1.2em'>{aviso}</p>"
+            "<ol style='list-style:none;margin:0;padding:0'>" + "".join(linhas) + "</ol></div>")
 
 
 # Ao tocar numa aula: volta ao leitor e deixa essa aula marcada na lista
@@ -347,15 +353,13 @@ def corpo(c):
     ficha = "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in linhas if v)
     ficha += "<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
     h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else ""]
-    aviso, bloco = percurso(c)
-    h.append(aviso)
+    h.append(percurso(c))
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
         video = c.get("primeira") or "videoseries"
         h.append(f"<div style='scroll-margin-top:100px' onclick=\"{TOCAR}\"><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0' loading='lazy' "
                  "allow='autoplay; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
                  f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>" + aulas(c) + "</div>")
-    h.append(bloco)
     h.append(f"<h2>Sobre o curso</h2><dl class='ficha'>{ficha}</dl>")
     h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso {'no YouTube' if c['fonte'] == 'YouTube' else 'em ' + escape(c['fonte'])}</a></p>")
     h.append("<div class='aviso'><p>O portal apenas divulga este curso. As condições e os certificados são definidos por quem o oferece. "

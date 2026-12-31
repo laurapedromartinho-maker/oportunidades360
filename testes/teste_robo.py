@@ -100,6 +100,9 @@ class Testes(unittest.TestCase):
             c = robo.ler_youtube(cfg, AGORA)[0][0]
         self.assertEqual((c["aulas"], len(c["lista_aulas"]), c["minutos"], c["fora_da_lista"]), (16, 16, 168, 44))
         self.assertIn("mais 44 vídeos", robo.corpo(c))
+        passo = lambda n: dict(id=n, titulo=n, nota="N", url="https://a.b/" + n, canal="C")
+        corpo = robo.corpo({**c, "percurso": dict(nome="P", frase="F", passos=[passo("a"), passo(c["id"])])})
+        self.assertLess(corpo.index("id='percurso'"), corpo.index("<iframe"))  # antes do vídeo
 
     def test_corpo_seguro_e_etiquetas(self):
         c = dict(titulo="T", area="Línguas", fonte="YouTube", url="https://a.b/?x=1&y='", resumo="<script>x</script>", incorporar="PL1", nivel="Iniciante", minutos=61)
