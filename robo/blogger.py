@@ -163,6 +163,7 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
         r = registo.setdefault(ident, {"criado": hoje, "prazo": prazo})
         r["post"] = p["id"]
     atuais = {i["id"]: i for i in itens}
+    ligar_percursos(cfg.get("percursos", []), atuais, cfg.get("titulos", {}), no_blogue, registo, invalidos)
 
     try:
         # 1. As fontes de emprego exigem que as vagas expiradas saiam
@@ -222,10 +223,33 @@ def versao(c):
     return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12] if any(partes) else None
 
 
+def ligar_percursos(percursos, atuais, titulos, no_blogue=None, registo=None, invalidos=()):
+    """Diz a cada curso em que passo está e que cursos vêm antes e depois. Só há ligação para os que estão publicados."""
+    no_blogue, registo = no_blogue or {}, registo or {}
+    for p in percursos:
+        passos = []
+        for s in p["passos"]:
+            ident = "yt:" + s["id"]
+            post = no_blogue.get(ident, {})
+            url = post.get("url") if post.get("status") == "LIVE" and ident not in invalidos else None
+            if url:
+                url = re.sub(r"^http:", "https:", url)
+            if ident in invalidos or s["id"] not in titulos:
+                continue
+            canal = (registo.get(ident, {}).get("dados") or [None])[0] if url else None
+            passos.append(dict(id=ident, titulo=titulos[s["id"]], nota=s["nota"], url=url, canal=canal))
+        if len(passos) > 1:
+            for s in passos:
+                if s["id"] in atuais:
+                    atuais[s["id"]]["percurso"] = dict(nome=p["nome"], frase=p["frase"], passos=passos)
+
+
 def dados(c):
     """O que pode mudar num curso do YouTube."""
     base = [c.get("canal"), c.get("aulas"), c.get("minutos"), c.get("primeira")]
     if c.get("lista_aulas"):
         # O número muda quando muda o aspecto da lista, para os cursos já publicados se actualizarem
         base.append("2:" + hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
+    if c.get("percurso"):
+        base.append("p1:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
     return base

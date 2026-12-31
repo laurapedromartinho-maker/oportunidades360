@@ -20,7 +20,7 @@ import urllib.parse
 from html import escape
 from pathlib import Path
 
-from blogger import Blogger, Erro, enviar, sincronizar
+from blogger import Blogger, Erro, enviar, sincronizar, ligar_percursos
 from comum import MUNDO, duracao, encurtar, intercalar, ligacao_segura, limpar, minutos_iso, momento, obter_json
 from detalhes import completar, provar
 from empregos import ler_himalayas, ler_jobicy
@@ -28,7 +28,8 @@ from programas import ler_erasmus, ler_oficiais
 
 PASTA = Path(__file__).resolve().parent
 AREAS = {"Informática e programação", "Competências digitais", "Línguas", "Negócios e finanças",
-         "Design e multimédia", "Preparação para o emprego"}
+         "Design e multimédia", "Preparação para o emprego", "Ofícios e técnica", "Beleza e moda", "Culinária", "Agricultura",
+         "Saúde e cuidados", "Escola e estudos"}
 # O portal terá anúncios: só entram fontes cujos termos foram lidos e o permitem
 ANUNCIOS_ACEITES = {"permitidos", "com condições"}
 # Limites do Blogger segundo fontes não oficiais
@@ -263,6 +264,32 @@ def corpo_programa(c):
             "Desconfie de quem pedir dinheiro para garantir uma vaga.</p></div></div>")
 
 
+def percurso(c):
+    """O caminho de cursos, por ordem, com o passo desta página em destaque."""
+    p = c.get("percurso")
+    if not p:
+        return "", ""
+    aqui = next(n for n, s in enumerate(p["passos"]) if s["id"] == c["id"])
+    linhas = []
+    for n, s in enumerate(p["passos"]):
+        atual, ultimo = n == aqui, n == len(p["passos"]) - 1
+        estado = "Está neste curso" if atual else "Em breve no portal" if not s["url"] else "A seguir" if n == aqui + 1 else ""
+        bola = ("background:#FFC83D;border:3px solid #FFC83D" if atual else "background:#fff;border:3px solid #FFC83D" if s["url"] else "background:#fff;border:3px dashed #C9CFD1")
+        dentro = (f"<strong style='display:block;line-height:1.35{';text-decoration:underline;text-underline-offset:3px' if s['url'] and not atual else ''}'>{escape(s['titulo'])}</strong><span style='display:block;line-height:1.5'>{escape(s['nota'])}</span>"
+                  + (f"<small style='display:block'>Canal: {escape(s['canal'])}</small>" if s.get("canal") else "")
+                  + (f"<small style='display:inline-block;margin-top:6px;padding:2px 12px;border-radius:99px;font-weight:700;color:#0B2B33;background:{'#FFC83D' if atual else '#fff'}'>{estado}</small>" if estado else ""))
+        if s["url"] and not atual:
+            dentro = f"<a href='{escape(s['url'])}' style='display:block;color:inherit;text-decoration:none'>{dentro}</a>"
+        linha = "" if ultimo else "<span style='position:absolute;left:22px;top:48px;bottom:0;width:4px;background:#FFC83D'></span>"
+        linhas.append(f"<li style='position:relative;margin:0;padding:0 0 {0 if ultimo else 28}px 68px;min-height:48px'{' aria-current=' + chr(39) + 'step' + chr(39) if atual else ''}>{linha}"
+                      f"<span style='position:absolute;left:0;top:0;width:48px;height:48px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0B2B33;{bola}'>{n + 1}</span>{dentro}</li>")
+    aviso = f"<p><a href='#percurso' style='font-weight:700'>Passo {aqui + 1} de {len(p['passos'])} do percurso: {escape(p['nome'])}</a></p>"
+    bloco = (f"<div id='percurso' style='scroll-margin-top:110px;margin:2em 0;padding:clamp(20px,4vw,36px);border-radius:24px;background:#FFF4D6;color:#0B2B33'>"
+             f"<h2 style='margin-top:0'>Percurso: {escape(p['nome'])}</h2><p>{escape(p['frase'])} Siga os cursos por esta ordem.</p>"
+             "<ol style='list-style:none;margin:0;padding:0'>" + "".join(linhas) + "</ol></div>")
+    return aviso, bloco
+
+
 def aulas(c):
     """Todas as aulas. Cada ligação abre no leitor da página (target), sem precisar de código no tema.
 
@@ -293,12 +320,15 @@ def corpo(c):
     ficha = "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in linhas if v)
     ficha += "<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
     h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else ""]
+    aviso, bloco = percurso(c)
+    h.append(aviso)
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
         video = c.get("primeira") or "videoseries"
         h.append("<div style='scroll-margin-top:100px'><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0' loading='lazy' "
                  "allow='autoplay; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
                  f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>" + aulas(c) + "</div>")
+    h.append(bloco)
     h.append(f"<h2>Sobre o curso</h2><dl class='ficha'>{ficha}</dl>")
     h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso {'no YouTube' if c['fonte'] == 'YouTube' else 'em ' + escape(c['fonte'])}</a></p>")
     h.append("<div class='aviso'><p>O portal apenas divulga este curso. As condições e os certificados são definidos por quem o oferece. "
@@ -386,6 +416,9 @@ def main(argumentos=()):
             relatorio.append(f"{n}: não vai para o blogue ({cfg['fontes'][n]['publicar_motivo']})")
             del grupos[n]
     relatorio += completar(grupos, tudo_lido, escritos, cfg["detalhes"], None if so_actualizar else os.environ.get("GEMINI_API_KEY"), enviar)
+    yt = cfg["fontes"]["youtube"]
+    percursos, titulos = yt.get("percursos", []), {x["id"]: x["titulo"] for x in yt["listas"]}
+    ligar_percursos(percursos, tudo_lido, titulos, invalidos=invalidos)
     fila = [c for g in grupos.values() for c in g]
     dia = intercalar([[c for c in g if not c.get("rascunho")] for g in grupos.values()], cfg["maximo_por_dia"])
     dia += intercalar([[c for c in g if c.get("rascunho")] for g in grupos.values()], cfg["maximo_rascunhos"])
@@ -406,7 +439,7 @@ def main(argumentos=()):
             blog = Blogger(b["id"], os.environ.get("BLOGGER_CREDENCIAIS", ""))
             blog.confirmar(b["dominio"])
             linhas, erros = sincronizar(blog, [tudo_lido[i] for i in ordem], registo,
-                                        {**b, "maximo_por_dia": cfg["maximo_por_dia"], "maximo_rascunhos": cfg["maximo_rascunhos"]}, agora, preparar, invalidos)
+                                        {**b, "percursos": percursos, "titulos": titulos, "maximo_por_dia": cfg["maximo_por_dia"], "maximo_rascunhos": cfg["maximo_rascunhos"]}, agora, preparar, invalidos)
         except Erro as e:
             linhas, erros = [f"ERRO do Blogger: {e}"], True
         finally:

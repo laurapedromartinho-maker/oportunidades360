@@ -40,7 +40,7 @@ class Simulado:
         if metodo == "POST" and partes == ["posts"]:
             self.n += 1
             assert not repetir
-            self.posts[str(self.n)] = {**corpo, "id": str(self.n), "status": "DRAFT" if q["isDraft"] == ["true"] else "LIVE"}
+            self.posts[str(self.n)] = {**corpo, "url": f"http://x.blogspot.com/{self.n}.html", "id": str(self.n), "status": "DRAFT" if q["isDraft"] == ["true"] else "LIVE"}
             return self.posts[str(self.n)]
         if metodo == "PATCH":
             self.posts[partes[1]].update(corpo)
@@ -71,6 +71,24 @@ class Testes(unittest.TestCase):
 
     def estados(self):
         return {p["title"]: p["status"] for p in self.s.posts.values() if p["id"] != "dono"}
+
+    def test_percursos(self):
+        cfg = dict(percursos=[dict(nome="Inglês & mais", frase="Do zero.", passos=[dict(id=str(n), nota=f"Nota {n}") for n in (1, 2, 3)])], titulos={"1": "Um", "2": "Dois", "3": "Três"})
+        self.correr([curso(1), curso(2), curso(4)], **cfg)
+        self.assertIn("Passo 1 de 3", self.s.posts["1"]["content"])
+        self.assertNotIn("x.blogspot.com/2.html", self.s.posts["1"]["content"])  # ainda não estava publicado
+        self.assertNotIn("Percurso", self.s.posts["3"]["content"])  # o curso 4 não tem percurso
+        # na recolha seguinte ganham as ligações, e depois não se mexe mais
+        self.correr([curso(1), curso(2), curso(4)], dias=1, **cfg)
+        texto = self.s.posts["1"]["content"]
+        self.assertIn("https://x.blogspot.com/2.html", texto)
+        self.assertIn("A seguir", texto)
+        self.assertIn("Em breve no portal", texto)
+        self.assertNotIn("x.blogspot.com/1.html", texto)
+        self.assertEqual(self.correr([curso(1), curso(2), curso(4)], dias=1, **cfg)[0], ["nada a fazer"])
+        # um curso que deixou de existir sai do percurso
+        self.correr([curso(1)], dias=2, invalidos=["yt:2"], **cfg)
+        self.assertIn("Passo 1 de 2", self.s.posts["1"]["content"])
 
     def test_publica_e_nunca_repete(self):
         itens = [curso(), vaga(), vaga(2, rascunho=True)]

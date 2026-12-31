@@ -1,7 +1,9 @@
 {
   "detalhes": {
     "modelo": "gemini-3.8-flash",
-    "fontes_permitidas": ["jobicy"],
+    "fontes_permitidas": [
+      "jobicy"
+    ],
     "maximo_por_recolha": 8
   },
   "blogger": {
@@ -27,6 +29,22 @@
           "resumo": "Para quem nunca programou e quer aprender a pensar como um programador antes de escolher uma linguagem."
         },
         {
+          "id": "PLFKhhNd35zq8TY5Ux_bxSZDLAasXGCu0v",
+          "titulo": "Curso de Informática Básica",
+          "area": "Competências digitais",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Para quem nunca trabalhou com um computador. Mostra as peças, o que é um programa, o Windows, o PowerPoint e a navegação na internet, em menos de duas horas."
+        },
+        {
+          "id": "PLHz_AreHm4dkxM_0dinX7l_WUxpG-VrC-",
+          "titulo": "Curso de Word Essencial",
+          "area": "Competências digitais",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Do primeiro documento às tabelas: escrever, formatar, guardar na nuvem, abrir PDF e criar listas. Usa o Word 2016, mas quase tudo funciona da mesma forma nas versões mais novas."
+        },
+        {
           "id": "PL-QAz5R5Rlm5RZeEw-myPQ0psShn9O3vR",
           "titulo": "Curso de Excel gratuito e completo",
           "area": "Competências digitais",
@@ -41,14 +59,6 @@
           "nivel": "Iniciante",
           "lingua": "Português (Brasil)",
           "resumo": "Primeiras aulas de inglês, explicadas em português, para quem começa do zero."
-        },
-        {
-          "id": "PLQoB_Pc23aKTSnEM7cDtVKWaJjAqfARxT",
-          "titulo": "Manual Sebrae para Empreender",
-          "area": "Negócios e finanças",
-          "nivel": null,
-          "lingua": "Português (Brasil)",
-          "resumo": "Série do Sebrae para quem tem uma ideia de negócio. Alguns passos legais aplicam-se só ao Brasil."
         },
         {
           "id": "PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah",
@@ -67,6 +77,14 @@
           "resumo": "Primeira parte de um curso de Python em três módulos."
         },
         {
+          "id": "PLHz_AreHm4dl8FBQLBC0bWSdL2FGmZnne",
+          "titulo": "Inglês para iniciantes: módulo 1",
+          "area": "Línguas",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Primeiro módulo de um curso para quem começa do zero. Aprende a apresentar-se, a dizer a idade e a profissão e a falar de tecnologia do dia a dia, com explicações em português."
+        },
+        {
           "id": "PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9",
           "titulo": "Curso de Inglês 2.0 da Kultivi",
           "area": "Línguas",
@@ -75,12 +93,316 @@
           "resumo": "Curso de inglês em vídeo, com explicações em português."
         },
         {
-          "id": "PL36fy0HIN6VrzMqqsa8I6q3zYR7nSDZmK",
-          "titulo": "Curso completo de Photoshop",
-          "area": "Design e multimédia",
+          "id": "PLAvvUKXCpuWkwTrws-BNUbWzkBzvSGoVd",
+          "titulo": "Instalação elétrica de uma casa, passo a passo",
+          "area": "Ofícios e técnica",
           "nivel": null,
           "lingua": "Português (Brasil)",
-          "resumo": "Aulas de edição de imagem com o Photoshop. O programa é pago e não está incluído."
+          "resumo": "Acompanha a instalação numa obra real: tubos na laje e nas paredes, chuveiro elétrico, ligação à terra e ventoinha de teto. A eletricidade pode matar. Trabalhe com a corrente desligada, siga as normas do seu país e peça ajuda a um eletricista."
+        },
+        {
+          "id": "PLvXERW-aO61pSON0tzSYnEEKWS6sQ7ndL",
+          "titulo": "Curso de Barbeiro",
+          "area": "Beleza e moda",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas em sequência para aprender o ofício de barbeiro desde o início. O canal anuncia um certificado online: confirme com o autor se continua disponível e se tem custos."
+        },
+        {
+          "id": "PLHGhyJo8a3XmuI8ibnoi81xnjp5PQYXNW",
+          "titulo": "Contabilidade para iniciantes",
+          "area": "Negócios e finanças",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Começa pelos conceitos de base e pela dúvida mais comum: quando debitar e quando creditar. Serve a quem vai estudar contabilidade ou procura o primeiro emprego na área. Vários exemplos vêm de concursos do Brasil."
+        },
+        {
+          "id": "PLTPg64KdGgYgFpOFt2TETLdEuBB4fvxxf",
+          "titulo": "Matemática básica, da adição às equações",
+          "area": "Escola e estudos",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Recomeça mesmo do princípio, com as quatro operações, e avança até às equações do 2.º grau. Ideal para quem deixou a escola há anos ou vai fazer um exame de admissão."
+        },
+        {
+          "id": "PL-QAz5R5Rlm6_CtSEyMB4AT7WmZR_HxbZ",
+          "titulo": "Curso de Auxiliar Administrativo",
+          "area": "Preparação para o emprego",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Apresenta o dia a dia de um escritório: ética, relação com colegas, rotinas, departamento de pessoal, finanças e arquivo de documentos. Curto e indicado para quem procura o primeiro emprego administrativo."
+        },
+        {
+          "id": "PLfV4Dxu3KIsA0eEGViUvcZWK02XMImJZB",
+          "titulo": "Curso de Confeitaria em 55 aulas",
+          "area": "Culinária",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Junta a receita e o negócio: higiene, materiais, embalagens, como calcular o preço e como conquistar clientes, além da decoração com flores. Para quem quer vender bolos a partir de casa."
+        },
+        {
+          "id": "PLm9Ln3HlCr7L4las1uXMQFX224Rm7cfw6",
+          "titulo": "Curso de Irrigação",
+          "area": "Agricultura",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Explica o cálculo de um sistema de rega: caudal, perda de carga, filtragem e escolha da motobomba. É técnico e pede à-vontade com contas. Indicado para estudantes de agronomia e agricultores com projeto."
+        },
+        {
+          "id": "PLGQaz0PPd2PGEEV6NGERL1-uMGRYdO_pa",
+          "titulo": "Curso de Cuidador de Idosos",
+          "area": "Saúde e cuidados",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Saúde da pessoa idosa e cuidados diários, em aulas curtas de um instituto federal brasileiro. Uma base para quem cuida de um familiar ou procura trabalho na área. Não substitui a formação prática."
+        },
+        {
+          "id": "PLHz_AreHm4dn1JHgN9wpbIUhzZmycYQXW",
+          "titulo": "Curso de Hardware: conhecer e montar computadores",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Explica para que serve cada peça, do processador à fonte de alimentação, e como escolher o que faz falta. Bom ponto de partida para quem quer montar ou reparar computadores."
+        },
+        {
+          "id": "PLFKhhNd35zq8spCwrTQRzs5ZFnL9LNIMg",
+          "titulo": "Curso de CapCut no computador",
+          "area": "Design e multimédia",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Edição de vídeo desde a instalação até um vídeo curto pronto a publicar, em 31 aulas. Para quem cria conteúdo ou quer oferecer este serviço. Algumas funções do CapCut podem ser pagas."
+        },
+        {
+          "id": "PLUnZzYsKdghvoZ8mYE9ejhtTQ3BjaxJme",
+          "titulo": "Curso de Eletrónica Básica",
+          "area": "Ofícios e técnica",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Resistências, condensadores, bobinas, transístores e o uso do multímetro, com prática de soldar e medir. Para quem quer reparar aparelhos ou criar os seus circuitos."
+        },
+        {
+          "id": "PLWnolLl7b64JfWbmnUcfOD7qwXNBgUgvd",
+          "titulo": "Curso de Manicure e Pedicure",
+          "area": "Beleza e moda",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Começa pelo material, pela proteção e pela esterilização dos instrumentos, e só depois passa à prática, que se treina primeiro numa laranja. O certificado e alguns materiais podem ser pagos."
+        },
+        {
+          "id": "PLrym7LlTMq6PcU7P9xPeuQ-kcyHKTtlXv",
+          "titulo": "Contabilidade financeira: exercícios resolvidos",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português",
+          "resumo": "Exercícios práticos passo a passo: abertura de escrita, folha de caixa, reconciliação bancária, fichas de armazém e apuramento do resultado. Bom para estudantes que já viram a teoria e precisam de treinar."
+        },
+        {
+          "id": "PLPz6TqSYQzDYuQ3WqF5plmN0rycwcYULm",
+          "titulo": "Física básica: das leis de Newton ao átomo",
+          "area": "Escola e estudos",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Episódios curtos sobre energia, movimento, as três leis de Newton e os modelos do átomo. Dá mais peso às ideias do que às contas, por isso serve bem para perceber a matéria antes dos exercícios."
+        },
+        {
+          "id": "PLSCUjpB1UVuhmhKAD83dnAnRMd97_VrRx",
+          "titulo": "Currículo e entrevista de emprego",
+          "area": "Preparação para o emprego",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Conselhos para escrever o currículo, gravar um vídeo de apresentação e responder às perguntas mais comuns numa entrevista, como \"fale sobre si\". Pode ver só as aulas de que precisa."
+        },
+        {
+          "id": "PLXgvcQVxJ-dY",
+          "titulo": "Cozinha básica: os pratos do dia a dia",
+          "area": "Culinária",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Arroz solto, feijão, frango assado, molhos, caldo e bolo de chocolate, com os erros mais comuns em cada um. Para quem está a aprender a cozinhar ou quer trabalhar numa cozinha."
+        },
+        {
+          "id": "PL8vXuI6zmpdjMJ8vl4UYi87aMREaYPi2c",
+          "titulo": "Curso de Francês completo da Kultivi",
+          "area": "Línguas",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Mais de 70 aulas, com cerca de 37 horas: apresentar-se, alfabeto, números, verbos, até falar de planos e desejos. Pede constância, por isso convém marcar dias certos para estudar."
+        },
+        {
+          "id": "PL-snRI4xfijkNpTQc7fbTXVkYJujwNFMu",
+          "titulo": "Curso de Hidroponia",
+          "area": "Agricultura",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Cultivar em água, sem solo: que plantas escolher, que água usar, como a tratar e que equipamento é preciso. Dá uma boa ideia dos custos e cuidados antes de investir."
+        },
+        {
+          "id": "PL_v_VO7QmxicqApG2xuNwkrHzEuZDMr0p",
+          "titulo": "Primeiros socorros, com atenção às crianças",
+          "area": "Saúde e cuidados",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "As três primeiras aulas são o essencial: conceitos de base, engasgamento, paragem cardiorrespiratória e trauma. Os outros vídeos são sessões sobre certificação e uma lei brasileira. Numa emergência, ligue primeiro para o número do seu país. O vídeo não substitui um curso prático."
+        },
+        {
+          "id": "PLHz_AreHm4dlIXleu20uwPWFOSswqLYbV",
+          "titulo": "Linux: primeiros passos",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "O que é o Linux, como instalar o Linux Mint e como usar o terminal e os ficheiros. Uma forma de dar nova vida a um computador antigo, sem pagar licença."
+        },
+        {
+          "id": "PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP",
+          "titulo": "Curso de Redes de Computadores",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Como funcionam as redes, que tipos existem e como melhorar um Wi-Fi fraco, com casos reais de montagem. Útil para apoio técnico e para quem gere a rede de casa ou do escritório."
+        },
+        {
+          "id": "PLtb8YzVQOV8NbcKSwVNc0rFrImh_xLVvH",
+          "titulo": "AutoCAD para iniciantes",
+          "area": "Design e multimédia",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Os comandos essenciais e o desenho de uma casa do princípio ao fim: planta, cotas, textos, cortes e vistas. Para estudantes de construção, arquitetura e engenharia. O AutoCAD é pago e não está incluído."
+        },
+        {
+          "id": "PLH-eW4SvGQ4SljKj6_iz_BTOyGs_jP9T8",
+          "titulo": "Curso de ar condicionado split",
+          "area": "Ofícios e técnica",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Mais de 30 vídeos, com cerca de 9 horas, sobre aparelhos split. Para quem quer entrar numa profissão com procura em climas quentes. Mexer no gás e na eletricidade exige formação prática e proteção."
+        },
+        {
+          "id": "PLpxe3zVxVL5HFYmzVRnW12sHw5o_ydoPZ",
+          "titulo": "Costura para iniciantes",
+          "area": "Beleza e moda",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Primeiros exercícios na máquina, acabamentos e vários tipos de bolso, com o molde e a costura explicados. Para quem quer arranjar a própria roupa ou começar a coser para fora."
+        },
+        {
+          "id": "PLFKO23Hi285O5yM3W8d-TZWYpkjkZnF8T",
+          "titulo": "Contabilidade em Angola: o plano de contas (PGC)",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português",
+          "resumo": "Explica o Plano Geral de Contabilidade de Angola: como está organizado, como se movimentam as contas e como se faz e se lê um balanço. Fora de Angola, confirme as regras do seu país."
+        },
+        {
+          "id": "PLL5oEOCl6YVmyVru92LQ2baK96j0VMPif",
+          "titulo": "Introdução à Química",
+          "area": "Escola e estudos",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Dez aulas sobre as bases: substâncias e misturas, mudanças de estado, densidade, separação de misturas e tratamento de água. Bom apoio para quem começa a disciplina no ensino secundário."
+        },
+        {
+          "id": "PLzg_h31BaNSzkG_BPgpsJcqn4jSCUR_i7",
+          "titulo": "Curso de Espanhol em 57 aulas",
+          "area": "Línguas",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Segue uma ordem clara, da primeira conversa às experiências passadas, com artigos, plural e verbos pelo meio. Bom para quem fala português e quer deixar de misturar as duas línguas."
+        },
+        {
+          "id": "PLFKhhNd35zq8DJTr8ucZVHIbf64XCObbL",
+          "titulo": "Excel do básico ao avançado",
+          "area": "Competências digitais",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Começa pela janela do Excel e chega às tabelas dinâmicas, à introdução ao VBA e à criação de um painel de resultados. Uma sequência única para quem quer evoluir sem trocar de curso."
+        },
+        {
+          "id": "PLvtNw6QSPTNoVJaJXOjRgkp11OMtP8gWt",
+          "titulo": "Curso de Fotografia em 10 aulas",
+          "area": "Design e multimédia",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Dez aulas em sequência, com cerca de 5 horas e meia, para quem quer aprender a fotografar. O título fala em certificado: confirme com o autor se ainda é dado e se tem custos."
+        },
+        {
+          "id": "PLulfFzEJOuoM7u0iDpGz3D6FzeSVe4zWQ",
+          "titulo": "Curso de Mecânica de Motos",
+          "area": "Ofícios e técnica",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Raiar rodas, suspensão, coluna de direção, desmontar o motor e limpar o carburador, com a Titan 150 como exemplo. Inclui uma aula sobre o controlo de peças para quem quer abrir oficina."
+        },
+        {
+          "id": "PLUkv8hZ8kunUXPIRpj5201mAZRSDpVDBS",
+          "titulo": "Finanças pessoais: organizar o dinheiro e as dívidas",
+          "area": "Negócios e finanças",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Ajuda a pôr as contas em ordem: gastos, dívidas e reserva para emergências. As aulas finais falam de investimentos e da bolsa brasileira. São informação geral, e investir tem riscos."
+        },
+        {
+          "id": "PLj4yVuRqCKGHGdCoUgLXuQvXWgMJDAdWG",
+          "titulo": "Biologia: o estudo da célula",
+          "area": "Escola e estudos",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Percorre a célula parte a parte: tipos de células, membrana, transporte de substâncias e organelos. Útil para o ensino secundário e para exames de admissão em saúde."
+        },
+        {
+          "id": "PLAAYYK4fiGfEvs7h8I0kQ3UWs5OJImxI1",
+          "titulo": "Alemão: as primeiras frases",
+          "area": "Línguas",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas curtas com frases para usar logo: cumprimentar, agradecer, apresentar-se, fazer perguntas e fazer compras. Um bom começo para quem pensa estudar ou trabalhar na Alemanha."
+        },
+        {
+          "id": "PLFKhhNd35zq90tdc3PYpx4IA-SoxSNlmN",
+          "titulo": "Power BI do básico ao profissional",
+          "area": "Competências digitais",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Ensina a instalar o Power BI, ligar os dados, montar as páginas do relatório e publicá-lo. Para quem já usa Excel e quer trabalhar com análise de dados. O programa corre em Windows."
+        },
+        {
+          "id": "PLHz_AreHm4dm24MhlWJYiR_Rm7TFtvs6S",
+          "titulo": "Inteligência Artificial para iniciantes: módulo 1",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Explica como funciona uma inteligência artificial e mostra usos em várias áreas, incluindo correr modelos no próprio computador. Não é preciso saber programar para começar."
+        },
+        {
+          "id": "PLQuUqxBpzU8RrK2ELZF9jxR3ZUBDjkm0K",
+          "titulo": "Curso de Solda para iniciantes",
+          "area": "Ofícios e técnica",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Dos primeiros cordões com elétrodo às técnicas MIG e TIG, soldadura de inox e alumínio e corte a plasma. Use sempre máscara, luvas e roupa própria."
+        },
+        {
+          "id": "PLHz_AreHm4dmmqFmLT17KMjoaE0Y4LqRv",
+          "titulo": "Curso de Marketing Digital",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Parte das ideias centrais do marketing, como necessidades, produtos e relação com o cliente, e chega ao uso de ferramentas de automação. Útil para quem tem um negócio ou quer trabalhar em comunicação. As aulas são de 2017 e 2018, por isso algumas ferramentas mudaram."
+        },
+        {
+          "id": "PLjz-295APz947wWfTFv7PPf2jX0UwBOYf",
+          "titulo": "Metodologia científica: como escrever um trabalho",
+          "area": "Escola e estudos",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Explica como montar uma pesquisa: introdução, justificação, objetivos, hipóteses e variáveis. Para estudantes a preparar a monografia. As normas de formatação são as do Brasil, por isso siga as da sua universidade."
+        },
+        {
+          "id": "PLLD-rQdLK4I36gBOf-eWmXc4Is5DRUA2W",
+          "titulo": "Curso de Chinês Mandarim básico",
+          "area": "Línguas",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Explica em português como funcionam os caracteres, como se formam as palavras e como treinar os quatro tons. Termina com a escrita, traço a traço."
         },
         {
           "id": "PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n",
@@ -91,12 +413,92 @@
           "resumo": "Primeiro de cinco módulos para aprender a criar páginas de internet."
         },
         {
+          "id": "PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1",
+          "titulo": "Curso de JavaScript para iniciantes",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "A linguagem que dá movimento às páginas de internet, com aulas e muitos exercícios. Convém conhecer antes um pouco de HTML e CSS."
+        },
+        {
+          "id": "PLsZ-e8edDUi7NoTRKTr8vLSjNlGLr7Hp3",
+          "titulo": "Canalização: água e esgotos de uma casa",
+          "area": "Ofícios e técnica",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Como calcular o consumo de água, escolher tubos e ligações e dimensionar os ramais e o esgoto. Mais virado para o projeto do que para a obra. As normas citadas são as do Brasil."
+        },
+        {
+          "id": "PLnhUek92-enioRGAFZ9Vf_qfWt7rCR8vw",
+          "titulo": "Fundamentos da Gestão de Projetos",
+          "area": "Negócios e finanças",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Mostra o caminho de um projeto do início ao fim: termo de abertura, planeamento, aceitação do trabalho e lições aprendidas. Para quem coordena equipas ou quer preparar-se para essa função."
+        },
+        {
+          "id": "PLonj8APB8U2gpcVuB0dULMCHpaZQrCpvg",
+          "titulo": "Português do zero: gramática passo a passo",
+          "area": "Línguas",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Gramática em cerca de 100 aulas: sons, acentuação, classes de palavras e os usos de \"que\" e \"se\", com questões para treinar. Segue a norma do Brasil, por isso há diferenças na escrita usada em Moçambique, Angola e Portugal."
+        },
+        {
+          "id": "PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA",
+          "titulo": "Git e GitHub sem complicações",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Como guardar versões do código, trabalhar com ramos e publicar uma página grátis no GitHub Pages. Usa o programa com janelas, sem comandos, por isso serve a quem está a começar."
+        },
+        {
+          "id": "PL-QAz5R5Rlm5fHS71fj_ohGEyz-PkShRi",
+          "titulo": "Curso de Gestão de Pessoas",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Trata do trabalho de recursos humanos: recrutamento interno e externo, formação dos trabalhadores e política salarial. As regras de trabalho citadas podem ser as do Brasil."
+        },
+        {
+          "id": "PL8vXuI6zmpdjRWqlbPUY5ASgO-ovJd0sf",
+          "titulo": "Curso de Libras, a língua de sinais do Brasil",
+          "area": "Línguas",
+          "nivel": "Iniciante",
+          "lingua": "Libras e português (Brasil)",
+          "resumo": "Ensina os sinais de base e explica quem é a pessoa surda e o papel do intérprete, com exercícios. Atenção: Libras é a língua de sinais do Brasil. Em Moçambique, Angola e Portugal usam-se outras."
+        },
+        {
+          "id": "PLcytaWNNrQHqkXOu9rAVtf1ccaqscDimi",
+          "titulo": "Curso de Logística em 7 aulas",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Sete aulas longas, com cerca de 9 horas no total, sobre o trabalho de logística. Para quem quer trabalhar em armazéns, transportes ou compras."
+        },
+        {
+          "id": "PLQoB_Pc23aKTSnEM7cDtVKWaJjAqfARxT",
+          "titulo": "Manual Sebrae para Empreender",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Série do Sebrae para quem tem uma ideia de negócio. Alguns passos legais aplicam-se só ao Brasil."
+        },
+        {
           "id": "PLlSoD8PAohqSxr1GardoHDXh0o43bfOXm",
           "titulo": "Curso de Design Gráfico",
           "area": "Design e multimédia",
           "nivel": null,
           "lingua": "Português (Brasil)",
           "resumo": "Aulas em vídeo sobre design gráfico."
+        },
+        {
+          "id": "PL36fy0HIN6VrzMqqsa8I6q3zYR7nSDZmK",
+          "titulo": "Curso completo de Photoshop",
+          "area": "Design e multimédia",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas de edição de imagem com o Photoshop. O programa é pago e não está incluído."
         },
         {
           "id": "PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye",
@@ -129,6 +531,160 @@
           "nivel": "Iniciante",
           "lingua": "Português (Brasil)",
           "resumo": "Introdução à linguagem Java para quem já conhece a lógica de programação."
+        }
+      ],
+      "percursos": [
+        {
+          "nome": "Aprender inglês",
+          "frase": "Do zero até conversar.",
+          "passos": [
+            {
+              "id": "PLxJY3neuatlrhpLKDWOYQgQ3XPBWV-D_K",
+              "nota": "As primeiras palavras e frases."
+            },
+            {
+              "id": "PLHz_AreHm4dl8FBQLBC0bWSdL2FGmZnne",
+              "nota": "Apresentar-se e falar do dia a dia."
+            },
+            {
+              "id": "PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9",
+              "nota": "O curso longo, para aprofundar."
+            }
+          ]
+        },
+        {
+          "nome": "Programar em Python",
+          "frase": "Da lógica aos programas completos.",
+          "passos": [
+            {
+              "id": "PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV",
+              "nota": "Pensar como um programador, sem linguagem nenhuma."
+            },
+            {
+              "id": "PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6",
+              "nota": "Os primeiros programas."
+            },
+            {
+              "id": "PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye",
+              "nota": "Decisões e repetições."
+            },
+            {
+              "id": "PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH",
+              "nota": "Listas, dicionários e funções."
+            }
+          ]
+        },
+        {
+          "nome": "Criar páginas de internet",
+          "frase": "Da primeira página ao site publicado.",
+          "passos": [
+            {
+              "id": "PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n",
+              "nota": "A estrutura e o aspecto da página."
+            },
+            {
+              "id": "PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1",
+              "nota": "Dar movimento à página."
+            },
+            {
+              "id": "PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA",
+              "nota": "Guardar o trabalho e pôr a página no ar."
+            }
+          ]
+        },
+        {
+          "nome": "Trabalhar com o computador",
+          "frase": "Do primeiro clique à análise de dados.",
+          "passos": [
+            {
+              "id": "PLFKhhNd35zq8TY5Ux_bxSZDLAasXGCu0v",
+              "nota": "Conhecer o computador e o Windows."
+            },
+            {
+              "id": "PLHz_AreHm4dkxM_0dinX7l_WUxpG-VrC-",
+              "nota": "Escrever e formatar documentos."
+            },
+            {
+              "id": "PL-QAz5R5Rlm5RZeEw-myPQ0psShn9O3vR",
+              "nota": "As primeiras folhas de cálculo."
+            },
+            {
+              "id": "PLFKhhNd35zq8DJTr8ucZVHIbf64XCObbL",
+              "nota": "Rever as bases e chegar às tabelas dinâmicas."
+            },
+            {
+              "id": "PLFKhhNd35zq90tdc3PYpx4IA-SoxSNlmN",
+              "nota": "Transformar dados em relatórios."
+            }
+          ]
+        },
+        {
+          "nome": "Técnico de computadores",
+          "frase": "Da peça à rede.",
+          "passos": [
+            {
+              "id": "PLHz_AreHm4dn1JHgN9wpbIUhzZmycYQXW",
+              "nota": "As peças e a montagem."
+            },
+            {
+              "id": "PLHz_AreHm4dlIXleu20uwPWFOSswqLYbV",
+              "nota": "Instalar e usar outro sistema."
+            },
+            {
+              "id": "PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP",
+              "nota": "Ligar os computadores entre si."
+            }
+          ]
+        },
+        {
+          "nome": "Design gráfico",
+          "frase": "Do cartaz simples à edição de imagem.",
+          "passos": [
+            {
+              "id": "PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah",
+              "nota": "Criar logo, sem instalar nada."
+            },
+            {
+              "id": "PLlSoD8PAohqSxr1GardoHDXh0o43bfOXm",
+              "nota": "As regras por trás de um bom trabalho."
+            },
+            {
+              "id": "PL36fy0HIN6VrzMqqsa8I6q3zYR7nSDZmK",
+              "nota": "A ferramenta dos profissionais."
+            }
+          ]
+        },
+        {
+          "nome": "Contabilidade",
+          "frase": "Primeiro a teoria, depois a prática.",
+          "passos": [
+            {
+              "id": "PLHGhyJo8a3XmuI8ibnoi81xnjp5PQYXNW",
+              "nota": "Débito, crédito e conceitos de base."
+            },
+            {
+              "id": "PLrym7LlTMq6PcU7P9xPeuQ-kcyHKTtlXv",
+              "nota": "Treinar com casos práticos."
+            },
+            {
+              "id": "PLFKO23Hi285O5yM3W8d-TZWYpkjkZnF8T",
+              "nota": "Só para quem trabalha com as regras de Angola."
+            }
+          ]
+        },
+        {
+          "nome": "Primeiro emprego de escritório",
+          "frase": "Aprender o trabalho e ir à entrevista.",
+          "passos": [
+            {
+              "id": "PL-QAz5R5Rlm6_CtSEyMB4AT7WmZR_HxbZ",
+              "nota": "O que se faz num escritório."
+            },
+            {
+              "id": "PLSCUjpB1UVuhmhKAD83dnAnRMd97_VrRx",
+              "nota": "Candidatar-se e responder bem."
+            }
+          ]
         }
       ]
     },
@@ -521,16 +1077,72 @@
       "catalogo": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
       "idade_maxima_anos": 1,
       "prazos": {
-        "em:1607": {"abre": "2026-12-01", "prazo": "2027-02-28", "pagina": "https://www.emsex.eu/admissions-applications", "prova": "Application deadline: 28th February 2027"},
-        "em:1583": {"abre": "2026-12-01", "prazo": "2027-01-31", "pagina": "https://www.eu-conexus.eu/en/marine-biotechnology/", "prova": "1 December 2026 – 31 January 2027 Erasmus Mundus scholarship available", "atencao": "Este é o prazo para concorrer com bolsa. Sem bolsa, há outra fase até 30/04/2027."},
-        "em:1597": {"abre": null, "prazo": "2027-01-27", "pagina": "https://www.global-coop.eu/", "prova": "Application deadline (2-year programme) January 27, 2027 - 13:00", "atencao": "Fecha às 13:00, hora de Paris."},
-        "em:1595": {"abre": "2026-11-02", "prazo": "2027-03-15", "pagina": "https://www.tpti.eu/en/apply/apply", "prova": "Closing date for applications: 15 March 2027", "atencao": "Pede certificado de francês (B2) e de inglês (B1)."},
-        "em:1598": {"abre": "2027-01-11", "prazo": "2027-02-08", "pagina": "https://www.dcmaps.eu/apply/", "prova": "TBC 08 Feb Deadline for applicants 8 Feb 2027", "previsto": true},
-        "em:1577": {"abre": "2026-12-14", "prazo": "2027-01-15", "pagina": "https://www.up.pt/minder/web/", "prova": "End date: 15 January 2027 (23:59 CET)"},
-        "em:1580": {"abre": "2026-10-13", "prazo": "2027-01-15", "pagina": "https://www.msc-waves.eu/", "prova": "Application deadline 15 January 2027"},
-        "em:1584": {"abre": "2027-01-25", "prazo": "2027-04-04", "pagina": "https://www.quanteem.eu/registration/", "prova": "will open on January 25th, 2027 and will close on April, 4th, 2027"},
-        "em:1590": {"abre": null, "prazo": "2027-02-15", "pagina": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/", "prova": "UPC, UdS, UL, MUL or UNIPD 15 February 2027", "atencao": "Quem escolher começar em Luleå (LTU) tem de concorrer até 15/01/2027."},
-        "em:1593": {"abre": "2026-11-24", "prazo": "2027-02-19", "pagina": "https://maiamaster.org/admission/", "prova": "Erasmus+ scholarships Application deadline: 19 February", "atencao": "Este é o prazo para concorrer com bolsa."}
+        "em:1607": {
+          "abre": "2026-12-01",
+          "prazo": "2027-02-28",
+          "pagina": "https://www.emsex.eu/admissions-applications",
+          "prova": "Application deadline: 28th February 2027"
+        },
+        "em:1583": {
+          "abre": "2026-12-01",
+          "prazo": "2027-01-31",
+          "pagina": "https://www.eu-conexus.eu/en/marine-biotechnology/",
+          "prova": "1 December 2026 – 31 January 2027 Erasmus Mundus scholarship available",
+          "atencao": "Este é o prazo para concorrer com bolsa. Sem bolsa, há outra fase até 30/04/2027."
+        },
+        "em:1597": {
+          "abre": null,
+          "prazo": "2027-01-27",
+          "pagina": "https://www.global-coop.eu/",
+          "prova": "Application deadline (2-year programme) January 27, 2027 - 13:00",
+          "atencao": "Fecha às 13:00, hora de Paris."
+        },
+        "em:1595": {
+          "abre": "2026-11-02",
+          "prazo": "2027-03-15",
+          "pagina": "https://www.tpti.eu/en/apply/apply",
+          "prova": "Closing date for applications: 15 March 2027",
+          "atencao": "Pede certificado de francês (B2) e de inglês (B1)."
+        },
+        "em:1598": {
+          "abre": "2027-01-11",
+          "prazo": "2027-02-08",
+          "pagina": "https://www.dcmaps.eu/apply/",
+          "prova": "TBC 08 Feb Deadline for applicants 8 Feb 2027",
+          "previsto": true
+        },
+        "em:1577": {
+          "abre": "2026-12-14",
+          "prazo": "2027-01-15",
+          "pagina": "https://www.up.pt/minder/web/",
+          "prova": "End date: 15 January 2027 (23:59 CET)"
+        },
+        "em:1580": {
+          "abre": "2026-10-13",
+          "prazo": "2027-01-15",
+          "pagina": "https://www.msc-waves.eu/",
+          "prova": "Application deadline 15 January 2027"
+        },
+        "em:1584": {
+          "abre": "2027-01-25",
+          "prazo": "2027-04-04",
+          "pagina": "https://www.quanteem.eu/registration/",
+          "prova": "will open on January 25th, 2027 and will close on April, 4th, 2027"
+        },
+        "em:1590": {
+          "abre": null,
+          "prazo": "2027-02-15",
+          "pagina": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/",
+          "prova": "UPC, UdS, UL, MUL or UNIPD 15 February 2027",
+          "atencao": "Quem escolher começar em Luleå (LTU) tem de concorrer até 15/01/2027."
+        },
+        "em:1593": {
+          "abre": "2026-11-24",
+          "prazo": "2027-02-19",
+          "pagina": "https://maiamaster.org/admission/",
+          "prova": "Erasmus+ scholarships Application deadline: 19 February",
+          "atencao": "Este é o prazo para concorrer com bolsa."
+        }
       },
       "areas": {
         "Economic Sciences (ECO)": "economia",
