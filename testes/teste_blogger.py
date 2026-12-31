@@ -180,7 +180,7 @@ class Testes(unittest.TestCase):
         self.correr([curso(), curso(2), curso(3)])
         antes = len(self.s.pedidos)
         self.correr([curso(aulas=12), curso(3)], dias=1, invalidos=["yt:2"])
-        self.assertIn("<dd>12</dd>", self.s.posts["1"]["content"])
+        self.assertIn(">12</dd>", self.s.posts["1"]["content"])
         self.assertIn('data-robo="yt:1"', self.s.posts["1"]["content"])
         self.assertEqual(self.estados(), {"Curso 1": "LIVE", "Curso 2": "DRAFT", "Curso 3": "LIVE"})
         self.assertEqual([m for m, _ in self.s.pedidos[antes:] if m != "GET"], ["PATCH", "POST"])

@@ -297,7 +297,7 @@ def percurso(c):
         aviso = f"<strong>Atenção: este é o passo {aqui + 1} de {len(p['passos'])}.</strong> Se está a começar, "
         aviso += (f"veja primeiro <a href='{escape(inicio['url'])}' style='color:inherit;font-weight:700'>{escape(inicio['titulo'])}</a>." if inicio
                   else "espere pelos passos anteriores, que saem em breve.")
-    return (f"<div id='percurso' style='margin:1.4em 0 1.8em;padding:clamp(18px,3vw,28px);border-radius:24px;background:#FFF4D6;color:#0B2B33'>"
+    return (f"<div id='percurso' style='flex:1 1 280px;min-width:0;box-sizing:border-box;padding:clamp(18px,3vw,28px);border-radius:24px;background:#FFF4D6;color:#0B2B33'>"
             f"<h2 style='margin:0 0 .3em'>Percurso: {escape(p['nome'])}</h2><p style='margin:0 0 1.2em'>{aviso}</p>"
             "<ol style='list-style:none;margin:0;padding:0'>" + "".join(linhas) + "</ol></div>")
 
@@ -348,22 +348,24 @@ def corpo(c):
     if c.get("tipo") == "vaga":
         return corpo_vaga(c)
     linhas = [("Área", c["area"]), ("Nível", c.get("nivel")), ("Duração", duracao(c.get("minutos"))),
-              ("Aulas", c.get("aulas")), ("Língua", c.get("lingua")), ("Oferecido por", c.get("canal") or c["fonte"]),
-              ("Onde", c["fonte"])]
-    ficha = "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in linhas if v)
-    ficha += "<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
-    h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else ""]
-    h.append(percurso(c))
+              ("Aulas", c.get("aulas")), ("Língua", c.get("lingua")), ("Oferecido por", f"{c['canal']}, no {c['fonte']}" if c.get("canal") else c["fonte"])]
+    # O que se deve saber antes de começar: percurso e ficha lado a lado, acima do leitor. Em ecrãs estreitos, um por baixo do outro.
+    dt_, dd = "<dt style='margin:0;padding:9px 0;border:0;font-weight:700'>", "<dd style='margin:0;padding:9px 0;border:0;overflow-wrap:anywhere'>"
+    ficha = "".join(f"{dt_}{k}</dt>{dd}{escape(str(v))}</dd>" for k, v in linhas if v)
+    ficha += f"{dt_}Estado</dt>{dd}<span data-estado='1'>Aberto</span></dd>"
+    h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else "",
+         "<div style='display:flex;flex-wrap:wrap;gap:20px;margin:1.4em 0 1.8em'>", percurso(c),
+         "<div style='flex:1 1 280px;min-width:0;box-sizing:border-box;padding:clamp(18px,3vw,28px);border-radius:24px;border:2px solid #E3E8E9'><h2 style='margin:0 0 .3em'>Sobre o curso</h2>"
+         f"<dl class='ficha' style='display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;margin:0;border:0'>{ficha}</dl>"
+         "<p style='margin:1em 0 0;padding-top:1em;border-top:1px solid #E3E8E9;font-size:.92em;line-height:1.5'>O portal apenas divulga este curso. As condições e os certificados "
+         "são definidos por quem o oferece. Confirme-os na página oficial.</p></div></div>"]
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
         video = c.get("primeira") or "videoseries"
         h.append(f"<div style='scroll-margin-top:100px' onclick=\"{TOCAR}\"><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0' loading='lazy' "
                  "allow='autoplay; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
                  f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>" + aulas(c) + "</div>")
-    h.append(f"<h2>Sobre o curso</h2><dl class='ficha'>{ficha}</dl>")
     h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso {'no YouTube' if c['fonte'] == 'YouTube' else 'em ' + escape(c['fonte'])}</a></p>")
-    h.append("<div class='aviso'><p>O portal apenas divulga este curso. As condições e os certificados são definidos por quem o oferece. "
-             "Confirme-os na página oficial.</p></div>")
     return "<div>" + "".join(h) + "</div>"
 
 

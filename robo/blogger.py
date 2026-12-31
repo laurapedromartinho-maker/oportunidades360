@@ -249,7 +249,7 @@ def dados(c):
     base = [c.get("canal"), c.get("aulas"), c.get("minutos"), c.get("primeira")]
     if c.get("lista_aulas"):
         # O número muda quando muda o aspecto da lista, para os cursos já publicados se actualizarem
-        base.append("3:" + hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
+        base.append("4:" + hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
     if c.get("percurso"):
         base.append("p2:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
     return base

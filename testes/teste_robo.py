@@ -103,6 +103,8 @@ class Testes(unittest.TestCase):
         passo = lambda n: dict(id=n, titulo=n, nota="N", url="https://a.b/" + n, canal="C")
         corpo = robo.corpo({**c, "percurso": dict(nome="P", frase="F", passos=[passo("a"), passo(c["id"])])})
         self.assertLess(corpo.index("id='percurso'"), corpo.index("<iframe"))  # antes do vídeo
+        self.assertLess(corpo.index("Sobre o curso"), corpo.index("<iframe"))
+        E.fromstring(corpo)
 
     def test_corpo_seguro_e_etiquetas(self):
         c = dict(titulo="T", area="Línguas", fonte="YouTube", url="https://a.b/?x=1&y='", resumo="<script>x</script>", incorporar="PL1", nivel="Iniciante", minutos=61)
