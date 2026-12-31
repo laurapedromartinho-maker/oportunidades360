@@ -4,6 +4,7 @@ Recolhe cursos, empregos, bolsas e programas, prepara as publicações e grava-a
 
 Uso:  python robo/robo.py              ensaio: não mexe no blogue
       python robo/robo.py --blogger    envia para o Blogger, no modo indicado em config.json (rascunho ou publicar)
+      python robo/robo.py --actualizar só mexe no que já está no blogue, sem criar nada
 As chaves são lidas das variáveis de ambiente YOUTUBE_API_KEY, GEMINI_API_KEY e BLOGGER_CREDENCIAIS (nunca do código).
 Só usa a biblioteca padrão do Python.
 """
@@ -345,10 +346,13 @@ def preparar(c):
 
 def main(argumentos=()):
     sys.stdout.reconfigure(encoding="utf-8")
-    if set(argumentos) - {"--blogger"}:
-        sys.exit("Uso: python robo/robo.py [--blogger]")
-    publicar = "--blogger" in argumentos
+    if set(argumentos) - {"--blogger", "--actualizar"}:
+        sys.exit("Uso: python robo/robo.py [--blogger | --actualizar]")
+    so_actualizar = "--actualizar" in argumentos
+    publicar = so_actualizar or "--blogger" in argumentos
     cfg = json.loads((PASTA / "config.json").read_text(encoding="utf-8"))
+    if so_actualizar:
+        cfg.update(maximo_por_dia=0, maximo_rascunhos=0)
     ficheiro = PASTA / "registo.json"
     registo = json.loads(ficheiro.read_text(encoding="utf-8")) if ficheiro.exists() else {}
     agora = dt.datetime.now(dt.timezone.utc)
@@ -359,7 +363,7 @@ def main(argumentos=()):
         for n in [n for n in grupos if not cfg["fontes"][n].get("publicar", True)]:
             relatorio.append(f"{n}: não vai para o blogue ({cfg['fontes'][n]['publicar_motivo']})")
             del grupos[n]
-    relatorio += completar(grupos, tudo_lido, escritos, cfg["detalhes"], os.environ.get("GEMINI_API_KEY"), enviar)
+    relatorio += completar(grupos, tudo_lido, escritos, cfg["detalhes"], None if so_actualizar else os.environ.get("GEMINI_API_KEY"), enviar)
     fila = [c for g in grupos.values() for c in g]
     dia = intercalar([[c for c in g if not c.get("rascunho")] for g in grupos.values()], cfg["maximo_por_dia"])
     dia += intercalar([[c for c in g if c.get("rascunho")] for g in grupos.values()], cfg["maximo_rascunhos"])

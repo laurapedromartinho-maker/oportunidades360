@@ -279,6 +279,8 @@ class Testes(unittest.TestCase):
             (Path(pasta) / "resumos.json").write_text(json.dumps({"jobicy:1": resumo, "jobicy:2": resumo}), encoding="utf-8")
             self.assertEqual(robo.main([]), 0)
             self.assertEqual((self.estados(), (Path(pasta) / "registo.json").exists()), ({}, False))
+            self.assertEqual(robo.main(["--actualizar"]), 0)
+            self.assertEqual(self.estados(), {})  # não cria nada
             for _ in range(2):
                 self.assertEqual(robo.main(["--blogger"]), 0)
             self.assertEqual(self.estados(), {"Vaga 1": "LIVE", "Curso 1": "LIVE", "Vaga 2": "DRAFT"})

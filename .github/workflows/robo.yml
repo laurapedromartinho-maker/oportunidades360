@@ -5,10 +5,14 @@ on:
     - cron: "23 5,15 * * *"
   workflow_dispatch:
     inputs:
-      ensaio:
-        description: Só ensaio, sem mexer no blogue
-        type: boolean
-        default: true
+      modo:
+        description: O que fazer
+        type: choice
+        default: ensaio, sem mexer no blogue
+        options:
+          - ensaio, sem mexer no blogue
+          - actualizar só as publicadas
+          - tudo, com novidades
 permissions:
   contents: write
 concurrency:
@@ -26,13 +30,15 @@ jobs:
           BLOGGER_CREDENCIAIS: ${{ secrets.BLOGGER_CREDENCIAIS }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ENSAIO: ${{ inputs.ensaio }}
+          MODO: ${{ inputs.modo }}
         run: |
-          if [ "$ENSAIO" = "true" ]; then
+          if [ "${MODO#ensaio}" != "$MODO" ]; then
             python3 robo/robo.py
           elif [ -z "$BLOGGER_CREDENCIAIS" ]; then
             echo "::warning::Falta o segredo BLOGGER_CREDENCIAIS. Corri só o ensaio."
             python3 robo/robo.py
+          elif [ "${MODO#actualizar}" != "$MODO" ]; then
+            python3 robo/robo.py --actualizar
           else
             python3 robo/robo.py --blogger
           fi
