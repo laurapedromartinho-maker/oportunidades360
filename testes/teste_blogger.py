@@ -1,0 +1,232 @@
+"""Testes da ligação ao Blogger, com um Blogger simulado. Sem internet. Correr: python testes/teste_blogger.py"""
+import contextlib, datetime as dt, http.server, io, json, os, sys, tempfile, threading, unittest, urllib.parse, urllib.request
+from pathlib import Path
+from unittest import mock
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "robo"))
+import autorizar
+import blogger
+import robo
+
+AGORA = dt.datetime(2026, 12, 31, 12, tzinfo=dt.timezone.utc)
+CRED = json.dumps(dict(client_id="c", client_secret="SEGREDO", refresh_token="PERMANENTE"))
+CFG = dict(modo="publicar", renovar_ate_dias=25, maximo_por_dia=10, maximo_rascunhos=10)
+
+
+class Simulado:
+    """Guarda publicações e responde como a API. falhar: {método: código ou função}"""
+    def __init__(self):
+        self.posts, self.pedidos, self.falhar, self.n = {}, [], {}, 0
+        self.posts["dono"] = dict(id="dono", title="Texto do dono", content="<p>meu</p>", labels=["Guias"], status="LIVE")
+
+    def __call__(self, metodo, url, dados=None, cab=None, repetir=True):
+        u = urllib.parse.urlsplit(url)
+        q = urllib.parse.parse_qs(u.query)
+        if u.hostname == "oauth2.googleapis.com":
+            return {"access_token": "t"}
+        assert cab["Authorization"] == "Bearer t"
+        partes = u.path.split("/")[5:]
+        self.pedidos.append((metodo, "/".join(partes)))
+        erro = self.falhar.get(metodo)
+        if erro and metodo != "GET":
+            raise blogger.Erro(f"HTTP {erro}", erro)
+        if metodo == "GET" and not partes:
+            return {"url": "http://x.blogspot.com/"}
+        if metodo == "GET":
+            assert q["status"] == ["LIVE", "DRAFT", "SCHEDULED"] and q["fetchBodies"] == ["true"]
+            itens, i = list(self.posts.values()), int(q.get("pageToken", ["0"])[0])
+            return {"items": itens[i:i + 2], **({"nextPageToken": str(i + 2)} if i + 2 < len(itens) else {})}
+        corpo = json.loads(dados) if dados else {}
+        if metodo == "POST" and partes == ["posts"]:
+            self.n += 1
+            assert not repetir
+            self.posts[str(self.n)] = {**corpo, "id": str(self.n), "status": "DRAFT" if q["isDraft"] == ["true"] else "LIVE"}
+            return self.posts[str(self.n)]
+        if metodo == "PATCH":
+            self.posts[partes[1]].update(corpo)
+        elif metodo == "DELETE":
+            assert q["useTrash"] == ["true"]
+            del self.posts[partes[1]]
+        elif partes[-1] == "revert":
+            self.posts[partes[1]]["status"] = "DRAFT"
+        return {}
+
+
+def curso(n=1, **k):
+    return {**dict(id=f"yt:{n}", titulo=f"Curso {n}", area="Línguas", fonte="YouTube", url="https://a.b/", canal="C", aulas=10, minutos=60, confirmado=True), **k}
+
+
+def vaga(n=1, prazo="2027-01-20", **k):
+    return {**dict(id=f"jobicy:{n}", tipo="vaga", fonte="Jobicy", titulo=f"Vaga {n}", cargo="C", empresa="E", url="https://jobicy.com/1", paises=["Brasil"], nivel=None,
+                   contrato=None, salario=None, publicado=AGORA, prazo=prazo, categoria="Emprego", rascunho=False, confirmado=True), **k}
+
+
+class Testes(unittest.TestCase):
+    def setUp(self):
+        self.s, self.reg = Simulado(), {}
+
+    def correr(self, itens, dias=0, invalidos=(), **cfg):
+        b = blogger.Blogger("1", CRED, self.s)
+        return blogger.sincronizar(b, itens, self.reg, {**CFG, **cfg}, AGORA + dt.timedelta(days=dias), robo.preparar, invalidos, pausa=lambda s: None)
+
+    def estados(self):
+        return {p["title"]: p["status"] for p in self.s.posts.values() if p["id"] != "dono"}
+
+    def test_publica_e_nunca_repete(self):
+        itens = [curso(), vaga(), vaga(2, rascunho=True)]
+        self.correr(itens)
+        self.assertEqual(self.estados(), {"Curso 1": "LIVE", "Vaga 1": "LIVE", "Vaga 2": "DRAFT"})
+        linhas, erros = self.correr(itens)
+        self.assertEqual((linhas, erros, len(self.s.posts)), (["nada a fazer"], False, 4))
+
+    def test_modo_rascunho_nao_publica_nada(self):
+        self.correr([curso(), vaga()], modo="rascunho")
+        self.assertEqual(set(self.estados().values()), {"DRAFT"})
+        with self.assertRaises(blogger.Erro):
+            self.correr([], modo="outro")
+
+    def test_registo_perdido_recupera_do_blogue(self):
+        self.correr([curso(), vaga()])
+        self.reg = {}
+        self.correr([curso(), vaga()])
+        self.assertEqual(len(self.s.posts), 3)
+        self.assertEqual(self.reg["jobicy:1"]["prazo"], "2027-01-20")
+
+    def test_apagado_pelo_dono_nao_volta(self):
+        self.correr([curso(), vaga()])
+        del self.s.posts["1"], self.s.posts["2"]
+        self.correr([curso(), vaga()])
+        self.assertEqual(self.estados(), {})
+        self.assertFalse(self.correr([], dias=60)[1])
+
+    def test_por_confirmar_nao_sai(self):
+        self.correr([curso(confirmado=False)])
+        self.assertEqual(self.estados(), {})
+
+    def test_limite_diario_entre_recolhas(self):
+        itens = [vaga(n) for n in range(6)] + [vaga(n, rascunho=True) for n in range(10, 16)]
+        for _ in range(2):
+            self.correr(itens, maximo_por_dia=3, maximo_rascunhos=2)
+        self.assertEqual(sorted(self.estados().values()), ["DRAFT"] * 2 + ["LIVE"] * 3)
+        self.correr(itens, dias=1, maximo_por_dia=3, maximo_rascunhos=2)
+        self.assertEqual(len(self.estados()), 10)
+
+    def test_vaga_expirada_vai_para_o_lixo_e_o_resto_fica(self):
+        bolsa = dict(id="of:x", tipo="programa", titulo="Bolsa", fonte="F", url="https://a.b", categoria="Bolsas de Estudo", nivel=None, paises=["Brasil"], resumo="r", ficha={},
+                     requisitos=[], credito=None, abre=None, prazo="2027-01-05", rascunho=True, confirmado=True)
+        self.correr([vaga(1, "2026-12-31"), vaga(2), bolsa])
+        self.assertEqual(len(self.estados()), 3)
+        self.correr([], dias=1)
+        self.assertEqual(set(self.estados()), {"Vaga 2", "Bolsa"})
+        self.correr([vaga(1, "2026-12-31")], dias=60)
+        self.assertEqual(set(self.estados()), {"Bolsa"})
+        self.assertEqual(self.s.posts["dono"]["content"], "<p>meu</p>")
+
+    def test_falha_ao_retirar_tenta_de_novo(self):
+        self.correr([vaga(1, "2026-12-31")])
+        self.s.falhar = {"DELETE": 500}
+        self.assertTrue(self.correr([], dias=1)[1])
+        self.s.falhar = {}
+        self.correr([], dias=1)
+        self.assertEqual(self.estados(), {})
+
+    def test_cursos_renovados_ou_retirados(self):
+        self.correr([curso(), curso(2), curso(3)])
+        antes = len(self.s.pedidos)
+        self.correr([curso(aulas=12), curso(3)], dias=1, invalidos=["yt:2"])
+        self.assertIn("<dd>12</dd>", self.s.posts["1"]["content"])
+        self.assertIn('data-robo="yt:1"', self.s.posts["1"]["content"])
+        self.assertEqual(self.estados(), {"Curso 1": "LIVE", "Curso 2": "DRAFT", "Curso 3": "LIVE"})
+        self.assertEqual([m for m, _ in self.s.pedidos[antes:] if m != "GET"], ["PATCH", "POST"])
+        # Uma falha passageira do YouTube não retira nada; mais de 25 dias sem confirmar, sim
+        self.correr([], dias=10)
+        self.assertEqual(self.estados()["Curso 1"], "LIVE")
+        self.correr([], dias=27)
+        self.assertEqual(self.estados()["Curso 1"], "DRAFT")
+
+    def test_quota_pára_logo(self):
+        self.s.falhar = {"POST": 429}
+        linhas, erros = self.correr([vaga(n) for n in range(5)])
+        self.assertTrue(erros)
+        self.assertEqual((sum(m == "POST" for m, _ in self.s.pedidos), self.reg), (1, {}))
+
+    def test_blogue_errado_e_credenciais(self):
+        b = blogger.Blogger("1", CRED, self.s)
+        b.confirmar("x.blogspot.com")
+        with self.assertRaises(blogger.Erro):
+            b.confirmar("outro.blogspot.com")
+        for mau in ("", "{}", "[]", "texto SEGREDO"):
+            with self.assertRaises(blogger.Erro) as e:
+                blogger.Blogger("1", mau, self.s)
+            self.assertNotIn("SEGREDO", str(e.exception))
+
+    def test_http_verdadeiro(self):
+        vistos = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                vistos.append(self.rfile.read(int(self.headers["Content-Length"])))
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b'{"error":"invalid_grant","error_description":"PERMANENTE"}')
+
+            def do_DELETE(self):
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, *a): pass
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), H) as srv:
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            url = f"http://127.0.0.1:{srv.server_port}/"
+            self.assertEqual(blogger.enviar("DELETE", url), {})
+            with self.assertRaises(blogger.Erro) as e:
+                blogger.enviar("POST", url, b"x=1", repetir=False)
+            self.assertEqual((str(e.exception), e.exception.codigo, len(vistos)), ("HTTP 400: invalid_grant", 400, 1))
+            srv.shutdown()
+
+    def test_autorizar(self):
+        u = autorizar.endereco("c", "http://127.0.0.1:5", "e", "v" * 60)
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)
+        self.assertEqual((q["scope"], q["code_challenge_method"], q["access_type"]), (["https://www.googleapis.com/auth/blogger"], ["S256"], ["offline"]))
+        self.assertEqual(autorizar.ler_resposta("/?state=e&code=abc", "e"), "abc")
+        self.assertIsNone(autorizar.ler_resposta("/?state=falso&code=abc", "e"))
+        self.assertIsNone(autorizar.ler_resposta("/favicon.ico", "e"))
+        with self.assertRaises(blogger.Erro):
+            autorizar.ler_resposta("/?state=e&error=access_denied", "e")
+        srv = http.server.HTTPServer(("127.0.0.1", 0), http.server.BaseHTTPRequestHandler)
+        porta = srv.server_port
+        t = threading.Thread(target=lambda: [urllib.request.urlopen(f"http://127.0.0.1:{porta}{c}").read() for c in ("/favicon.ico", "/?state=e&code=abc")])
+        with srv, contextlib.redirect_stderr(io.StringIO()):
+            t.start()
+            self.assertEqual(autorizar.esperar_codigo(srv, "e"), "abc")
+            t.join()
+
+    def test_programa_completo(self):
+        """robo.py --blogger do princípio ao fim, com fontes e Blogger simulados."""
+        cfg = json.loads((RAIZ / "robo/config.json").read_text(encoding="utf-8"))
+        cfg["blogger"]["dominio"] = "x.blogspot.com"
+        fontes = {n: (lambda c, a: []) for n in robo.FONTES}
+        prazo = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=9)).date().isoformat()
+        fontes.update(jobicy=lambda c, a: [vaga(1, prazo)], himalayas=lambda c, a: [vaga(9, prazo, id="himalayas:9", titulo="Não pode sair")],
+                      youtube=lambda c, a: ([curso()], ["aviso"], []))
+        original = robo.recolher
+        with tempfile.TemporaryDirectory() as pasta, mock.patch.object(robo, "PASTA", Path(pasta)), mock.patch.object(blogger.time, "sleep"), \
+                mock.patch.object(robo, "recolher", lambda c, r, a, f, *x: original(c, r, a, fontes, *x)), \
+                mock.patch.object(robo, "Blogger", lambda i, c: blogger.Blogger(i, c, self.s)), mock.patch.object(robo, "sincronizar", lambda *a: blogger.sincronizar(*a, pausa=lambda s: None)), \
+                mock.patch.dict(os.environ, BLOGGER_CREDENCIAIS=CRED), mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO())):
+            (Path(pasta) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.assertEqual(robo.main([]), 0)
+            self.assertEqual((self.estados(), (Path(pasta) / "registo.json").exists()), ({}, False))
+            for _ in range(2):
+                self.assertEqual(robo.main(["--blogger"]), 0)
+            self.assertEqual(self.estados(), {"Vaga 1": "DRAFT", "Curso 1": "DRAFT"})
+            self.assertEqual(set(json.loads((Path(pasta) / "registo.json").read_text(encoding="utf-8"))), {"jobicy:1", "yt:1"})
+            relatorio = (Path(pasta) / "ensaio/relatorio.txt").read_text(encoding="utf-8")
+            self.assertIn("himalayas: não vai para o blogue", relatorio)
+            self.assertNotIn("SEGREDO", relatorio)
+            with mock.patch.dict(os.environ, BLOGGER_CREDENCIAIS=""):
+                self.assertEqual(robo.main(["--blogger"]), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

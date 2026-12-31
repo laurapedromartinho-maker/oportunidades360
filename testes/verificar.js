@@ -1,0 +1,37 @@
+/* Na consola de uma página do simulador: await eval(await (await fetch('/verificar.js')).text()) */
+(async () => {
+  const abrir = u => new Promise(ok => {
+    const f = document.createElement('iframe');
+    f.style.cssText = 'width:1300px;height:900px;position:absolute;left:-9999px';
+    f.onload = () => setTimeout(() => ok(f.contentDocument), 700);
+    f.src = u; document.body.appendChild(f);
+  });
+  sessionStorage.clear();
+  const [ini, exp, todas, area, invalida, barra, futura, fim, aviso, guia, cat] = await Promise.all(
+    ['/', '/p/explorar.html', '/p/explorar.html?estado=todas', '/p/explorar.html?area=Inform%C3%A1tica', '/2026/12/p7.html', '/2026/12/p8.html',
+      '/2026/12/p2.html', '/2026/12/p3.html', '/2026/12/p10.html', '/2026/12/p9.html', '/search/label/Bolsas%20de%20Estudo'].map(abrir));
+  const t = (d, s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent : ''; };
+  const r = {
+    'futura fora das bolsas abertas': !t(ini, '#bolsas ul').includes('so abre'),
+    'bolsas abertas continuam': t(ini, '#bolsas ul').includes('Lisboa') && t(ini, '#bolsas ul').includes('termina hoje'),
+    'total = 8 abertas': t(ini, '.nums').startsWith('8oportunidades'),
+    'ultimas sem encerradas': !t(ini, '#principal').includes('ncerrad'),
+    'ultimas tem 6 cartoes': ini.querySelectorAll('#principal .card').length === 6,
+    'proximo prazo aparece': t(ini, '.proximo').includes('termina hoje'),
+    'destaques aparecem': t(ini, '#destaques').includes('Fellowship'),
+    'futura continua na pesquisa': t(exp, '.grelha').includes('Abre a '),
+    'aviso fora da pesquisa normal': !t(exp, '.grelha').includes('Aviso do portal'),
+    'aviso em Todas, sem falso prazo': [...todas.querySelectorAll('.card')].some(c => c.textContent.includes('Aviso do portal') && !c.textContent.includes('Prazo na')),
+    'encerradas em Todas': t(todas, '.grelha').includes('Encerrado'),
+    'filtro area': area.querySelectorAll('.grelha .card').length === 1 && t(area, '.grelha').includes('31/01/2027'),
+    'data impossivel recusada': t(invalida, '.prazo').includes('Confirmar na fonte'),
+    'data com barras aceite': t(barra, '.prazo').includes('31 jan 2027'),
+    'artigo futuro': t(futura, '.prazo').includes('Abre a '),
+    'artigo encerrado': t(fim, '.fechado').includes('encerraram'),
+    'aviso sem caixa de prazo nem relacionados': !t(aviso, '.prazo') && !t(aviso, '#relacionados'),
+    'guia sem caixa de prazo': !t(guia, '.prazo'),
+    'pagina de categoria mostra encerradas': t(cat, '.grelha').includes('Encerrado')
+  };
+  document.querySelectorAll('iframe').forEach(f => f.remove());
+  return JSON.stringify({ falhas: Object.keys(r).filter(k => !r[k]), passaram: Object.values(r).filter(Boolean).length, total: Object.keys(r).length, nums: t(ini, '.nums') });
+})()

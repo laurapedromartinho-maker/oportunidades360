@@ -1,0 +1,5 @@
+robo/ensaio/
+__pycache__/
+.env
+Referencias/
+.claude/

@@ -1,0 +1,366 @@
+"""Robô do Oportunidades em 360°.
+
+Recolhe cursos, empregos, bolsas e programas, prepara as publicações e grava-as em robo/ensaio/ para revisão.
+
+Uso:  python robo/robo.py              ensaio: não mexe no blogue
+      python robo/robo.py --blogger    envia para o Blogger, no modo indicado em config.json (rascunho ou publicar)
+As chaves são lidas das variáveis de ambiente YOUTUBE_API_KEY e BLOGGER_CREDENCIAIS (nunca do código).
+Só usa a biblioteca padrão do Python.
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+from concurrent.futures import ThreadPoolExecutor
+import time
+import urllib.error
+import urllib.parse
+from html import escape
+from pathlib import Path
+
+from blogger import Blogger, Erro, sincronizar
+from comum import MUNDO, duracao, encurtar, intercalar, ligacao_segura, limpar, minutos_iso, momento, obter_json
+from empregos import ler_himalayas, ler_jobicy
+from programas import ler_erasmus, ler_oficiais
+
+PASTA = Path(__file__).resolve().parent
+AREAS = {"Informática e programação", "Competências digitais", "Línguas", "Negócios e finanças",
+         "Design e multimédia", "Preparação para o emprego"}
+# O portal terá anúncios: só entram fontes cujos termos foram lidos e o permitem
+ANUNCIOS_ACEITES = {"permitidos", "com condições"}
+# Limites do Blogger segundo fontes não oficiais
+MAX_ETIQUETAS, MAX_LETRAS = 20, 200
+
+
+# ---------- Fontes ----------
+
+def ler_microsoft(cfg, agora):
+    dados = obter_json("https://learn.microsoft.com/api/catalog/", {"locale": "pt-br", "type": "learningPaths"})
+    return escolher_microsoft(dados["learningPaths"], cfg)
+
+
+def escolher_microsoft(percursos, cfg):
+    fora = re.compile(cfg["excluir_titulo"], re.I)
+    negocios = re.compile(cfg["titulo_negocios"], re.I)
+    saida = []
+    for p in percursos:
+        papeis, titulo = set(p.get("roles", [])), limpar(p.get("title"))
+        if not str(p.get("locale", "")).startswith("pt") or "beginner" not in p.get("levels", []):
+            continue
+        if not papeis & set(cfg["publicos"]) or fora.search(titulo):
+            continue
+        if (p.get("popularity") or 0) < cfg["popularidade_minima"] or not ligacao_segura(p.get("url"), "learn.microsoft.com"):
+            continue
+        if papeis & {"developer", "data-analyst", "data-engineer", "ai-engineer"} or re.search(cfg["titulo_informatica"], titulo, re.I):
+            area = "Informática e programação"
+        elif negocios.search(titulo):
+            area = "Negócios e finanças"
+        else:
+            area = "Competências digitais"
+        saida.append(dict(id="ms:" + p["uid"], fonte="Microsoft Learn", titulo=titulo, url=p["url"], area=area,
+                          nivel="Iniciante", minutos=p.get("duration_in_minutes"), resumo=encurtar(limpar(p.get("summary"))),
+                          lingua="Português (Brasil)", ordem=-(p.get("popularity") or 0), confirmado=True))
+    return ordenar_series(saida)
+
+
+def serie(titulo):
+    """("introdução ao c#", 2) para um título que diga "Parte 2"; (título, 0) nos restantes."""
+    m = re.search(r"(?:\(([^()]*?),\s*)?\bparte (\d+)", titulo, re.I)
+    if not m:
+        return titulo.lower(), 0
+    nome = (m[1] or titulo[:m.start()]).lower()
+    return re.sub(r"\bde\b|\W+$", " ", nome).split(), int(m[2])
+
+
+def ordenar_series(cursos):
+    """Mais populares primeiro, mas com as partes de cada série seguidas e pela ordem certa."""
+    chaves = {c["id"]: (str(serie(c["titulo"])[0]), serie(c["titulo"])[1]) for c in cursos}
+    melhor = {}
+    for c in cursos:
+        nome = chaves[c["id"]][0]
+        melhor[nome] = min(melhor.get(nome, 0), c["ordem"])
+    return sorted(cursos, key=lambda c: (melhor[chaves[c["id"]][0]], *chaves[c["id"]]))
+
+
+def ler_nau(cfg, agora):
+    # Os termos da NAU exigem autorização escrita da FCT. Sem ela, esta fonte não corre.
+    if not cfg.get("autorizacao_fct"):
+        raise RuntimeError("falta a autorização escrita da FCT")
+    cursos, pagina = [], 1
+    while True:
+        d = obter_json("https://lms.nau.edu.pt/api/courses/v1/courses/", {"page_size": 100, "page": pagina})
+        cursos += d["results"]
+        if pagina >= d["pagination"]["num_pages"]:
+            break
+        pagina += 1
+        time.sleep(1)
+    return escolher_nau(cursos, cfg, agora)
+
+
+def escolher_nau(cursos, cfg, agora):
+    fora, saida, nomes = re.compile(cfg["excluir_titulo"], re.I), [], set()
+    for c in cursos:
+        titulo = limpar(c["name"])
+        fins = [momento(c[k]) for k in ("enrollment_end", "end") if c.get(k)]
+        inicios = [momento(c[k]) for k in ("enrollment_start", "start") if c.get(k)]
+        if c.get("hidden") or c.get("invitation_only") or any(f <= agora for f in fins) or any(i > agora for i in inicios):
+            continue
+        if c["org"] in cfg["excluir_entidades"] or fora.search(titulo) or titulo.lower() in nomes:
+            continue
+        area = next((a for a, padrao in cfg["areas"].items() if re.search(padrao, titulo, re.I)), None)
+        if not area:
+            continue
+        nomes.add(titulo.lower())
+        # A descrição não é usada: em vários cursos contém texto de teste.
+        saida.append(dict(id="nau:" + c["course_id"], fonte="NAU", titulo=titulo, area=area, nivel=None, minutos=None,
+                          url="https://lms.nau.edu.pt/courses/" + urllib.parse.quote(c["course_id"], safe=":+") + "/about",
+                          resumo="", lingua=None, prazo=min(fins).date().isoformat() if fins else None, confirmado=True))
+    return saida
+
+
+def ler_youtube(cfg, agora):
+    chave = os.environ.get("YOUTUBE_API_KEY")
+    saida, avisos, invalidos = [], [], []
+    for lista in cfg["listas"]:
+        try:
+            info = confirmar_lista(lista["id"], chave) if chave else previa_lista(lista["id"])
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            avisos.append(f"YouTube: {lista['titulo']}: {e}")
+            if isinstance(e, Indisponivel):
+                invalidos.append("yt:" + lista["id"])
+            continue
+        saida.append(dict(id="yt:" + lista["id"], fonte="YouTube", canal=info["canal"], titulo=lista["titulo"],
+                          url="https://www.youtube.com/playlist?list=" + lista["id"], area=lista["area"],
+                          nivel=lista["nivel"], minutos=info["minutos"], aulas=info["aulas"], resumo=lista["resumo"],
+                          lingua=lista["lingua"], incorporar=lista["id"], confirmado=bool(chave)))
+    if not chave:
+        avisos.append("YouTube: sem YOUTUBE_API_KEY. Só confirmei que as listas existem; falta confirmar se todas as aulas são públicas e incorporáveis.")
+    if not saida and not invalidos:
+        raise RuntimeError("; ".join(avisos))
+    return saida, avisos, invalidos
+
+
+class Indisponivel(ValueError):
+    """O YouTube respondeu e a lista já não serve. Diferente de uma falha de rede."""
+
+
+def previa_lista(lista):
+    d = obter_json("https://www.youtube.com/oembed", {"format": "json", "url": "https://www.youtube.com/playlist?list=" + lista})
+    return dict(canal=limpar(d["author_name"]), aulas=None, minutos=None)
+
+
+def confirmar_lista(lista, chave, pedir=obter_json):
+    """Usa a API oficial. Recusa listas privadas ou em que mais de 10% das aulas não se podem ver no portal."""
+    api, cab = "https://www.googleapis.com/youtube/v3/", {"X-Goog-Api-Key": chave}
+    itens = pedir(api + "playlists", {"part": "snippet,status", "id": lista}, cab).get("items", [])
+    if not itens or itens[0]["status"]["privacyStatus"] != "public":
+        raise Indisponivel("a lista não existe ou não é pública")
+    videos, pagina = [], None
+    while True:
+        par = {"part": "contentDetails", "playlistId": lista, "maxResults": 50}
+        if pagina:
+            par["pageToken"] = pagina
+        d = pedir(api + "playlistItems", par, cab)
+        videos += [v["contentDetails"]["videoId"] for v in d.get("items", [])]
+        pagina = d.get("nextPageToken")
+        if not pagina:
+            break
+    bons, segundos = 0, 0
+    for i in range(0, len(videos), 50):
+        d = pedir(api + "videos", {"part": "status,contentDetails", "id": ",".join(videos[i:i + 50])}, cab)
+        for v in d.get("items", []):
+            if v["status"].get("embeddable") and v["status"].get("privacyStatus") == "public":
+                bons += 1
+                segundos += minutos_iso(v["contentDetails"].get("duration"))
+    if not videos or bons < 0.9 * len(videos):
+        raise Indisponivel(f"só {bons} de {len(videos)} aulas são públicas e incorporáveis")
+    return dict(canal=limpar(itens[0]["snippet"]["channelTitle"]), aulas=bons, minutos=segundos // 60)
+
+
+FONTES = {"youtube": ler_youtube, "himalayas": ler_himalayas, "jobicy": ler_jobicy, "oficiais": ler_oficiais, "erasmus": ler_erasmus,
+          "microsoft": ler_microsoft, "nau": ler_nau}
+
+
+# ---------- Publicações ----------
+
+def data_pt(iso):
+    a, m, d = iso.split("-")
+    return f"{int(d)}/{m}/{a}"
+
+
+def etiquetas(c):
+    if c.get("tipo") == "vaga":
+        return [c["categoria"], *("País: " + p for p in c["paises"]), *(["Nível: " + c["nivel"]] if c["nivel"] else []),
+                "Modalidade: Remoto", "Prazo: " + c["prazo"]]
+    if c.get("tipo") == "programa":
+        return [c["categoria"], *("País: " + p for p in c["paises"]), *(["Nível: " + c["nivel"]] if c["nivel"] else []),
+                *(["Abertura: " + c["abre"]] if c["abre"] else []), *(["Prazo: " + c["prazo"]] if c["prazo"] else [])]
+    e = ["Cursos", "Área: " + c["area"], "Modalidade: Online",
+         "Prazo: " + (c.get("prazo") or "Contínuo")]
+    if c.get("nivel"):
+        e.insert(2, "Nível: " + c["nivel"])
+    return e
+
+
+def corpo_vaga(c):
+    onde = "a partir de qualquer país" if c["paises"] == [MUNDO] else "aberto a candidatos de: " + ", ".join(c["paises"])
+    linhas = [("Empresa", c["empresa"]), ("Função", c["cargo"]), ("Aberta a", ", ".join(c["paises"])), ("Nível", c["nivel"]),
+              ("Contrato", c["contrato"]), ("Pagamento anunciado", c["salario"]), ("Publicada a", data_pt(c["publicado"].date().isoformat())),
+              ("O anúncio expira a", data_pt(c["prazo"]))]
+    ficha = "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in linhas if v)
+    url, fonte = escape(c["url"]), escape(c["fonte"])
+    return ("<div>" + f"<p>A empresa {escape(c['empresa'])} procura {escape(c['cargo'])}. É trabalho remoto, {escape(onde)}.</p>"
+            f"<dl class='ficha' data-expira='1'>{ficha}<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
+            f"<dt>Fonte</dt><dd><a href='{url}'>{fonte}</a></dd></dl>"
+            f"<p><a class='oficial' href='{url}'>Ver a vaga e candidatar-se em {fonte}</a></p>"
+            "<div class='aviso'><p>A vaga pode fechar antes da data indicada, e o anúncio original pode estar noutra língua. "
+            "Nunca pague para se candidatar nem envie dados bancários antes de ter um contrato.</p></div></div>")
+
+
+def corpo_programa(c):
+    linhas = [("Oferecido por", c["fonte"]), ("Aberta a", ", ".join(c["paises"])), ("Nível", c["nivel"]), *c["ficha"].items(),
+              ("Abre a", c["abre"] and data_pt(c["abre"])), ("Prazo", data_pt(c["prazo"]) if c["prazo"] else "Ver na página oficial")]
+    ficha = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in linhas if v)
+    if c["prazo"]:
+        ficha += "<dt>Estado</dt><dd><span data-estado='1'>Ver prazo</span></dd>"
+    credito = f"<p><small><a href='{escape(c['credito'][1])}'>{escape(c['credito'][0])}</a>.</small></p>" if c["credito"] else ""
+    return (f"<div><p>{escape(c['resumo'])}</p><dl class='ficha'>{ficha}</dl><h2>Quem pode concorrer</h2><ul>"
+            + "".join(f"<li>{escape(r)}</li>" for r in c["requisitos"])
+            + f"</ul><p><a class='oficial' href='{escape(c['url'])}'>Ver condições e candidatar-se na página oficial</a></p>{credito}"
+            "<div class='aviso'><p>O portal apenas divulga este programa e não recebe candidaturas. As datas e condições podem mudar: "
+            "confirme-as na página oficial. Desconfie de quem pedir dinheiro para garantir uma vaga.</p></div></div>")
+
+
+def corpo(c):
+    if c.get("tipo") == "programa":
+        return corpo_programa(c)
+    if c.get("tipo") == "vaga":
+        return corpo_vaga(c)
+    linhas = [("Área", c["area"]), ("Nível", c.get("nivel")), ("Duração", duracao(c.get("minutos"))),
+              ("Aulas", c.get("aulas")), ("Língua", c.get("lingua")), ("Oferecido por", c.get("canal") or c["fonte"]),
+              ("Onde", c["fonte"])]
+    ficha = "".join(f"<dt>{k}</dt><dd>{escape(str(v))}</dd>" for k, v in linhas if v)
+    ficha += "<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
+    h = [f"<p>{escape(c['resumo'])}</p>" if c.get("resumo") else "", f"<dl class='ficha'>{ficha}</dl>"]
+    if c.get("incorporar"):
+        h.append("<iframe title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;border:0;margin-bottom:1.2em' loading='lazy' "
+                 "referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
+                 f"src='https://www.youtube.com/embed/videoseries?list={escape(c['incorporar'])}'></iframe>")
+    h.append(f"<p><a class='oficial' href='{escape(c['url'])}'>Abrir o curso em {escape(c['fonte'])}</a></p>")
+    h.append("<div class='aviso'><p>O portal apenas divulga este curso. As condições e os certificados são definidos por quem o oferece. "
+             "Confirme-os na página oficial.</p></div>")
+    return "<div>" + "".join(h) + "</div>"
+
+
+def problemas(c):
+    e, p = etiquetas(c), []
+    if not c["titulo"]:
+        p.append("sem título")
+    if not c.get("tipo") and c["area"] not in AREAS:
+        p.append("área desconhecida")
+    if len(e) > MAX_ETIQUETAS or sum(map(len, e)) > MAX_LETRAS or any("," in x for x in e):
+        p.append("etiquetas fora dos limites do Blogger")
+    return p
+
+
+def recolher(cfg, tratados, agora, fontes=FONTES, tudo=None, invalidos=None):
+    """Novidades por fonte e relatório. Em tudo e invalidos, se dados, junta o que já foi tratado e o que deixou de existir."""
+    grupos, relatorio, vistos = {}, [], set(tratados)
+    # Cada fonte é um site diferente: podem ser lidas ao mesmo tempo
+    prontas = [n for n in fontes if cfg["fontes"][n]["ativa"] and cfg["fontes"][n].get("anuncios") in ANUNCIOS_ACEITES]
+    with ThreadPoolExecutor(max_workers=4) as grupo:
+        pedidos = {n: grupo.submit(fontes[n], cfg["fontes"][n], agora) for n in prontas}
+    for nome in fontes:
+        c = cfg["fontes"][nome]
+        if not c["ativa"]:
+            relatorio.append(f"{nome}: desligada ({c['motivo']})")
+            continue
+        if c.get("anuncios") not in ANUNCIOS_ACEITES:
+            relatorio.append(f"{nome}: BLOQUEADA (anúncios no portal: {c.get('anuncios', 'por confirmar')})")
+            continue
+        try:
+            r = pedidos[nome].result()
+        except Exception as e:  # uma fonte com erro não pára as outras
+            relatorio.append(f"{nome}: ERRO: {type(e).__name__}: {e}")
+            continue
+        cursos, avisos, maus = (*r, [], [])[:3] if isinstance(r, tuple) else (r, [], [])
+        relatorio += avisos
+        if invalidos is not None:
+            invalidos += maus
+        novos = []
+        for x in cursos:
+            p = problemas(x)
+            if p:
+                relatorio.append(f"{nome}: recusado: {x['titulo']}: {', '.join(p)}")
+                continue
+            if tudo is not None:
+                tudo[x["id"]] = x
+            if x["id"] not in vistos:
+                vistos.add(x["id"])
+                novos.append(x)
+        grupos[nome] = novos
+        relatorio.append(f"{nome}: {len(novos)} por publicar")
+    return grupos, relatorio
+
+
+def linha(c):
+    detalhe = c.get("area") or f"{c['categoria']}, {', '.join(c['paises'])}"
+    return f"{c['titulo']} | {detalhe} | {c['fonte']}{'' if c['confirmado'] else ' | POR CONFIRMAR'}{' | RASCUNHO' if c.get('rascunho') else ''}{' | rever: ' + ', '.join(c['rever']) if c.get('rever') else ''}"
+
+
+def preparar(c):
+    return dict(title=c["titulo"], labels=etiquetas(c), body=corpo(c), id=c["id"], fonte=c["fonte"], rascunho=bool(c.get("rascunho")), confirmado=c["confirmado"])
+
+
+def main(argumentos=()):
+    sys.stdout.reconfigure(encoding="utf-8")
+    if set(argumentos) - {"--blogger"}:
+        sys.exit("Uso: python robo/robo.py [--blogger]")
+    publicar = "--blogger" in argumentos
+    cfg = json.loads((PASTA / "config.json").read_text(encoding="utf-8"))
+    ficheiro = PASTA / "registo.json"
+    registo = json.loads(ficheiro.read_text(encoding="utf-8")) if ficheiro.exists() else {}
+    agora = dt.datetime.now(dt.timezone.utc)
+    tudo_lido, invalidos = {}, []
+    grupos, relatorio = recolher(cfg, registo, agora, FONTES, tudo_lido, invalidos)
+    if publicar:
+        for n in [n for n in grupos if not cfg["fontes"][n].get("publicar", True)]:
+            relatorio.append(f"{n}: não vai para o blogue ({cfg['fontes'][n]['publicar_motivo']})")
+            del grupos[n]
+    fila = [c for g in grupos.values() for c in g]
+    dia = intercalar([[c for c in g if not c.get("rascunho")] for g in grupos.values()], cfg["maximo_por_dia"])
+    dia += intercalar([[c for c in g if c.get("rascunho")] for g in grupos.values()], cfg["maximo_rascunhos"])
+    pasta = PASTA / "ensaio"
+    pasta.mkdir(exist_ok=True)
+    (pasta / "publicacoes.json").write_text(json.dumps([preparar(c) for c in dia], ensure_ascii=False, indent=1), encoding="utf-8")
+    # Tudo o que foi recolhido, só para a pré-visualização
+    tudo = intercalar(list(grupos.values()), len(fila))
+    (pasta / "previa.json").write_text(json.dumps([preparar(c) for c in tudo], ensure_ascii=False, indent=1), encoding="utf-8")
+    erros = False
+    if publicar:
+        b = cfg["blogger"]
+        # Por ordem de prioridade: os escolhidos para hoje, o resto da fila e o que já está no blogue
+        ordem = list(dict.fromkeys([c["id"] for c in dia + tudo] + [i for i in tudo_lido if i in registo]))
+        try:
+            blog = Blogger(b["id"], os.environ.get("BLOGGER_CREDENCIAIS", ""))
+            blog.confirmar(b["dominio"])
+            linhas, erros = sincronizar(blog, [tudo_lido[i] for i in ordem], registo,
+                                        {**b, "maximo_por_dia": cfg["maximo_por_dia"], "maximo_rascunhos": cfg["maximo_rascunhos"]}, agora, preparar, invalidos)
+        except Erro as e:
+            linhas, erros = [f"ERRO do Blogger: {e}"], True
+        finally:
+            ficheiro.write_text(json.dumps(registo, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+        texto = [f"RECOLHA de {agora:%Y-%m-%d %H:%M} UTC, modo: {b['modo']}", "", *linhas, "", "Fontes:", *relatorio, "", f"Escolhidos para hoje, {len(dia)} de {len(fila)}:"]
+    else:
+        texto = [f"ENSAIO de {agora:%Y-%m-%d %H:%M} UTC. Nada foi publicado.", "", *relatorio, "", f"Prepararia hoje {len(dia)} de {len(fila)}:"]
+    texto += [f"  {i}. {linha(c)}" for i, c in enumerate(dia, 1)]
+    escolhidos = {c["id"] for c in dia}
+    texto += ["", "Ficariam em fila:"] + [f"  - {linha(c)}" for c in fila if c["id"] not in escolhidos]
+    (pasta / "relatorio.txt").write_text("\n".join(texto) + "\n", encoding="utf-8")
+    print("\n".join(texto))
+    return 1 if erros or not fila and any("ERRO" in r for r in relatorio) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

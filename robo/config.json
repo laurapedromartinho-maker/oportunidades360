@@ -1,0 +1,571 @@
+{
+  "blogger": {
+    "id": "6308316618687210877",
+    "dominio": "oportaldasoportunidades.blogspot.com",
+    "modo": "rascunho",
+    "renovar_ate_dias": 25
+  },
+  "maximo_por_dia": 10,
+  "maximo_rascunhos": 10,
+  "fontes": {
+    "youtube": {
+      "ativa": true,
+      "anuncios": "com condições",
+      "anuncios_regra": "Sem anúncios dentro ou por cima do leitor; a página precisa de conteúdo próprio com valor. https://developers.google.com/youtube/terms/developer-policies",
+      "listas": [
+        {
+          "id": "PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV",
+          "titulo": "Curso de Algoritmos e Lógica de Programação",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Para quem nunca programou e quer aprender a pensar como um programador antes de escolher uma linguagem."
+        },
+        {
+          "id": "PL-QAz5R5Rlm5RZeEw-myPQ0psShn9O3vR",
+          "titulo": "Curso de Excel gratuito e completo",
+          "area": "Competências digitais",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas em vídeo sobre Excel, uma ferramenta pedida em muitos empregos de escritório."
+        },
+        {
+          "id": "PLxJY3neuatlrhpLKDWOYQgQ3XPBWV-D_K",
+          "titulo": "Inglês para iniciantes: nível 0",
+          "area": "Línguas",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Primeiras aulas de inglês, explicadas em português, para quem começa do zero."
+        },
+        {
+          "id": "PLQoB_Pc23aKTSnEM7cDtVKWaJjAqfARxT",
+          "titulo": "Manual Sebrae para Empreender",
+          "area": "Negócios e finanças",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Série do Sebrae para quem tem uma ideia de negócio. Alguns passos legais aplicam-se só ao Brasil."
+        },
+        {
+          "id": "PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah",
+          "titulo": "Curso de Canva completo e gratuito",
+          "area": "Design e multimédia",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas para criar cartazes, apresentações e publicações com o Canva."
+        },
+        {
+          "id": "PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6",
+          "titulo": "Curso de Python 3, Mundo 1: Fundamentos",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Primeira parte de um curso de Python em três módulos."
+        },
+        {
+          "id": "PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9",
+          "titulo": "Curso de Inglês 2.0 da Kultivi",
+          "area": "Línguas",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Curso de inglês em vídeo, com explicações em português."
+        },
+        {
+          "id": "PL36fy0HIN6VrzMqqsa8I6q3zYR7nSDZmK",
+          "titulo": "Curso completo de Photoshop",
+          "area": "Design e multimédia",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas de edição de imagem com o Photoshop. O programa é pago e não está incluído."
+        },
+        {
+          "id": "PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n",
+          "titulo": "Curso de HTML5 e CSS3, módulo 1",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Primeiro de cinco módulos para aprender a criar páginas de internet."
+        },
+        {
+          "id": "PLlSoD8PAohqSxr1GardoHDXh0o43bfOXm",
+          "titulo": "Curso de Design Gráfico",
+          "area": "Design e multimédia",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas em vídeo sobre design gráfico."
+        },
+        {
+          "id": "PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye",
+          "titulo": "Curso de Python 3, Mundo 2: Estruturas de Controlo",
+          "area": "Informática e programação",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Segunda parte do curso de Python. Convém fazer antes o Mundo 1."
+        },
+        {
+          "id": "PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH",
+          "titulo": "Curso de Python 3, Mundo 3: Estruturas Compostas",
+          "area": "Informática e programação",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Terceira parte do curso de Python. Convém fazer antes os Mundos 1 e 2."
+        },
+        {
+          "id": "PLHz_AreHm4dkBs-795Dsgvau_ekxg8g1r",
+          "titulo": "Curso de Banco de Dados MySQL",
+          "area": "Informática e programação",
+          "nivel": null,
+          "lingua": "Português (Brasil)",
+          "resumo": "Aulas sobre bases de dados com MySQL."
+        },
+        {
+          "id": "PLHz_AreHm4dkI2ZdjTwZA4mPMxWTfNSpR",
+          "titulo": "Curso de Java para iniciantes",
+          "area": "Informática e programação",
+          "nivel": "Iniciante",
+          "lingua": "Português (Brasil)",
+          "resumo": "Introdução à linguagem Java para quem já conhece a lógica de programação."
+        }
+      ]
+    },
+    "himalayas": {
+      "ativa": true,
+      "publicar": false,
+      "publicar_motivo": "falta a Himalayas confirmar que aceita o feed público do Blogger",
+      "anuncios": "permitidos",
+      "anuncios_regra": "Uso comercial autorizado, com ligação deles e fonte visível: cláusula 113. https://himalayas.app/terms",
+      "idade_maxima_dias": 30,
+      "maximo_por_empresa": 2,
+      "pesquisas": [
+        {
+          "country": "Mozambique",
+          "exclude_worldwide": "true",
+          "seniority": "Entry-level,Mid-level"
+        },
+        {
+          "country": "Angola",
+          "exclude_worldwide": "true",
+          "seniority": "Entry-level,Mid-level"
+        },
+        {
+          "country": "Cape Verde",
+          "exclude_worldwide": "true",
+          "seniority": "Entry-level,Mid-level"
+        },
+        {
+          "worldwide": "true",
+          "seniority": "Entry-level"
+        },
+        {
+          "worldwide": "true",
+          "languages": "pt"
+        },
+        {
+          "country": "Brazil",
+          "languages": "pt",
+          "seniority": "Entry-level"
+        },
+        {
+          "country": "Portugal",
+          "languages": "pt",
+          "seniority": "Entry-level,Mid-level"
+        },
+        {
+          "country": "Brazil",
+          "languages": "pt",
+          "employment_type": "Intern"
+        }
+      ],
+      "excluir_titulo": "\\b(chief|c[eto]o|cfo|cmo|head of|director|vp|president|senior|sr\\.?|staff|principal|lead)\\b|high.?ticket|commission|\\bOTE\\b|unlimited|talent pool|talent network|appointment setter|closer|ph\\.?d|\\bexpert\\b|casino|gambling|betting|igaming|crypto|forex|trading|adult|onlyfans|general application|candidatura espont|banco de talentos",
+      "excluir_empresas": [
+        "micro1",
+        "Zero To Hero Trading"
+      ],
+      "excluir_lingua_ou_zona": "german|deutsch|\\b[mfw]/[mfw]/d\\b|hebrew|polish|dutch|turkish|arabic|japanese|korean|mandarin|chinese|swedish|danish|norwegian|finnish|\\b(usa?|us|dach|mena|apac|latam only|eu only|emea|germany|ireland|france|uk|asia|middle east)\\b",
+      "paises_prioritarios": [
+        "Moçambique",
+        "Angola",
+        "Cabo Verde",
+        "Guiné-Bissau",
+        "São Tomé e Príncipe",
+        "Timor-Leste"
+      ]
+    },
+    "jobicy": {
+      "ativa": true,
+      "anuncios": "permitidos",
+      "anuncios_regra": "Uso em sites comerciais autorizado, com crédito e ligação: secção 4.7. https://jobicy.com/terms-and-conditions",
+      "idade_maxima_dias": 30,
+      "maximo_por_empresa": 2,
+      "zonas": [
+        "anywhere",
+        "brazil",
+        "portugal"
+      ],
+      "niveis": {
+        "Any": null,
+        "Entry": "Início de carreira",
+        "Junior": "Início de carreira",
+        "Midweight": "Com experiência"
+      },
+      "excluir_titulo": "\\b(chief|c[eto]o|cfo|cmo|head of|director|vp|president|senior|sr\\.?|staff|principal|lead)\\b|high.?ticket|commission|\\bOTE\\b|unlimited|talent pool|talent network|appointment setter|closer|ph\\.?d|\\bexpert\\b|casino|gambling|betting|igaming|crypto|forex|trading|adult|onlyfans|general application|candidatura espont|banco de talentos",
+      "excluir_empresas": [
+        "micro1",
+        "Zero To Hero Trading"
+      ],
+      "excluir_lingua_ou_zona": "german|deutsch|\\b[mfw]/[mfw]/d\\b|hebrew|polish|dutch|turkish|arabic|japanese|korean|mandarin|chinese|swedish|danish|norwegian|finnish|\\b(usa?|us|dach|mena|apac|latam only|eu only|emea|germany|ireland|france|uk|asia|middle east)\\b",
+      "paises_prioritarios": [
+        "Moçambique",
+        "Angola",
+        "Cabo Verde",
+        "Guiné-Bissau",
+        "São Tomé e Príncipe",
+        "Timor-Leste"
+      ]
+    },
+    "oficiais": {
+      "ativa": true,
+      "anuncios": "permitidos",
+      "anuncios_regra": "Texto e resumo escritos por nós, com ligação à página oficial. Não usamos conteúdo, imagens nem logótipos destes sites.",
+      "programas": [
+        {
+          "id": "turkiye",
+          "titulo": "Bolsas Türkiye: licenciatura, mestrado e doutoramento na Turquia",
+          "entidade": "Governo da Turquia (YTB)",
+          "dominio": "www.turkiyeburslari.gov.tr",
+          "url": "https://www.turkiyeburslari.gov.tr/",
+          "pagina": "https://www.turkiyeburslari.gov.tr/calendar",
+          "categoria": "Bolsas de Estudo",
+          "paises": [
+            "Todo o mundo"
+          ],
+          "abre": "2027-01-10",
+          "prazo": "2027-02-20",
+          "prova": [
+            "General Application Period Application Period January 10 – February 20"
+          ],
+          "resumo": "Programa de bolsas do governo turco para estudantes internacionais, da licenciatura ao doutoramento. Além do apoio financeiro, inclui a colocação numa universidade.",
+          "ficha": {
+            "Onde": "Turquia",
+            "Níveis": "Licenciatura, mestrado e doutoramento",
+            "Custo da candidatura": "Gratuita, pela internet",
+            "Resultados": "Início de agosto"
+          },
+          "requisitos": [
+            "Ter documento de identificação, fotografia recente, diploma e certificado de notas.",
+            "Muitos cursos são dados em turco. Quem não tem nível C1 de turco faz um ano de língua.",
+            "Alguns cursos noutras línguas pedem certificado, como o TOEFL."
+          ],
+          "rever": [
+            "o ano: o calendário oficial só indica dia e mês",
+            "limites de idade e nota mínima"
+          ]
+        },
+        {
+          "id": "tef",
+          "titulo": "Programa de Empreendedorismo Tony Elumelu 2027: 5000 dólares para negócios africanos",
+          "entidade": "Fundação Tony Elumelu",
+          "dominio": "www.tonyelumelufoundation.org",
+          "url": "https://www.tonyelumelufoundation.org/tef-entrepreneurship-programme",
+          "categoria": "Empreendedorismo",
+          "paises": [
+            "Moçambique",
+            "Angola",
+            "Cabo Verde",
+            "Guiné-Bissau",
+            "São Tomé e Príncipe"
+          ],
+          "abre": "2027-01-01",
+          "prazo": "2027-03-01",
+          "prova": [
+            "opens on the 1st of January till midnight on the 1st of March",
+            "ENTREPRENEURSHIP PROGRAMME 2027",
+            "$5,000 non-refundable seed capital"
+          ],
+          "resumo": "Formação, mentoria e capital inicial para jovens empreendedores africanos. Os selecionados que completam todas as fases recebem 5000 dólares, que não têm de devolver.",
+          "ficha": {
+            "Apoio": "5000 dólares, formação e mentoria",
+            "Onde": "Negócios em África",
+            "Candidatura": "Pela internet, na plataforma TEFConnect"
+          },
+          "requisitos": [
+            "Ser africano, ter 18 anos ou mais e viver em África.",
+            "Ter uma ideia de negócio ou um negócio com menos de 5 anos.",
+            "Nunca ter beneficiado do programa.",
+            "Ter um documento de identificação oficial com fotografia e data de nascimento."
+          ],
+          "rever": [
+            "se as regras de 2027 mantêm estas condições"
+          ]
+        },
+        {
+          "id": "si",
+          "titulo": "Bolsa do Instituto Sueco para mestrado na Suécia 2027",
+          "entidade": "Instituto Sueco (SI)",
+          "dominio": "si.se",
+          "url": "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/",
+          "categoria": "Bolsas de Estudo",
+          "nivel": "Mestrado",
+          "paises": [
+            "Brasil"
+          ],
+          "abre": "2027-02-08",
+          "prazo": "2027-02-24",
+          "prova": [
+            "between 8-24 February 2027",
+            "Brazil, Colombia",
+            "allowance of SEK 12,000"
+          ],
+          "resumo": "Bolsa completa para mestrado numa universidade sueca. Dos países de língua portuguesa, só o Brasil está na lista de países aceites.",
+          "ficha": {
+            "Onde": "Suécia",
+            "Inclui": "Propinas, 12 000 coroas suecas por mês e 15 000 para a viagem",
+            "Áreas": "Governação, saúde pública, empreendedorismo e inovação, ciências e engenharia",
+            "Atenção": "A candidatura ao mestrado na universidade fecha antes, a 15/01/2027"
+          },
+          "requisitos": [
+            "Ter nacionalidade de um dos 34 países aceites.",
+            "Candidatar-se primeiro a um mestrado elegível, até 15 de janeiro de 2027.",
+            "Ter experiência de trabalho e de liderança."
+          ],
+          "rever": [
+            "lista de países"
+          ]
+        },
+        {
+          "id": "nl",
+          "titulo": "NL Scholarship: 5000 euros para estudar nos Países Baixos em 2027-2028",
+          "entidade": "Governo e universidades dos Países Baixos",
+          "dominio": "www.studyinnl.org",
+          "url": "https://www.studyinnl.org/finances/nl-scholarship",
+          "categoria": "Bolsas de Estudo",
+          "nivel": null,
+          "edicao": "2027",
+          "paises": [
+            "Moçambique",
+            "Angola",
+            "Brasil",
+            "Cabo Verde",
+            "Guiné-Bissau",
+            "São Tomé e Príncipe",
+            "Timor-Leste"
+          ],
+          "prova": [
+            "The application period for the 2027-2028 academic year is currently open",
+            "amounts to € 5,000",
+            "not a full-tuition scholarship"
+          ],
+          "resumo": "Apoio de 5000 euros, pago no primeiro ano, para licenciatura ou mestrado a tempo inteiro. Não cobre a totalidade das propinas.",
+          "ficha": {
+            "Onde": "Países Baixos",
+            "Níveis": "Licenciatura e mestrado",
+            "Valor": "5000 euros, uma só vez",
+            "Candidaturas": "Abertas. O prazo depende de cada universidade."
+          },
+          "requisitos": [
+            "Ter nacionalidade de um país fora do Espaço Económico Europeu.",
+            "Concorrer a um curso a tempo inteiro numa das instituições participantes.",
+            "Não ter já um diploma de uma instituição dos Países Baixos."
+          ],
+          "rever": [
+            "prazo de cada universidade"
+          ]
+        },
+        {
+          "id": "mastercard",
+          "titulo": "Programa de Bolsas da Fundação Mastercard para jovens africanos",
+          "entidade": "Fundação Mastercard",
+          "dominio": "mastercardfdn.org",
+          "url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/",
+          "categoria": "Bolsas de Estudo",
+          "edicao": "2027",
+          "paises": [
+            "Moçambique",
+            "Angola",
+            "Cabo Verde",
+            "Guiné-Bissau",
+            "São Tomé e Príncipe"
+          ],
+          "prova": [
+            "Each partner in the Mastercard Foundation Scholars Program sets their own deadline",
+            "Where to apply"
+          ],
+          "resumo": "Bolsas para jovens africanos, dadas através de universidades parceiras em vários países. A candidatura faz-se na universidade, não na fundação.",
+          "ficha": {
+            "Onde": "Universidades parceiras",
+            "Candidaturas": "Cada universidade tem o seu prazo e as suas regras"
+          },
+          "requisitos": [
+            "Escolher uma universidade parceira na página oficial.",
+            "Cumprir as condições dessa universidade."
+          ],
+          "rever": [
+            "universidades com candidaturas abertas e aceitação de cada país"
+          ]
+        },
+        {
+          "id": "gulb-mestrado",
+          "titulo": "Bolsas Gulbenkian de mestrado em Portugal para estudantes dos PALOP",
+          "entidade": "Fundação Calouste Gulbenkian",
+          "dominio": "gulbenkian.pt",
+          "url": "https://gulbenkian.pt/bolsas-lista/bolsas-de-mestrado-para-estudantes-dos-palop/",
+          "categoria": "Bolsas de Estudo",
+          "nivel": "Mestrado",
+          "paises": [
+            "Moçambique",
+            "Angola",
+            "Cabo Verde",
+            "Guiné-Bissau",
+            "São Tomé e Príncipe"
+          ],
+          "ler_datas": true,
+          "prova": [
+            "Valor mensal de 1.150€",
+            "30 anos, inclusive"
+          ],
+          "resumo": "Apoio para fazer mestrado em Portugal em matemática, física, química ou biologia.",
+          "ficha": {
+            "Onde": "Portugal",
+            "Valor": "1150 euros por mês, até 4000 euros para propinas, viagem e seguro",
+            "Duração": "Até 24 meses"
+          },
+          "requisitos": [
+            "Viver no país de origem e ter feito lá a licenciatura.",
+            "Ter média de licenciatura de 14 valores ou mais.",
+            "Ter até 30 anos."
+          ],
+          "rever": [
+            "valores e idade limite da nova edição"
+          ]
+        },
+        {
+          "id": "gulb-phd",
+          "titulo": "Bolsas Gulbenkian Envolve-PhD em ciências da saúde para os PALOP",
+          "entidade": "Fundação Calouste Gulbenkian",
+          "dominio": "gulbenkian.pt",
+          "url": "https://gulbenkian.pt/bolsas-lista/envolve-phd/",
+          "categoria": "Bolsas de Estudo",
+          "nivel": "Doutoramento",
+          "paises": [
+            "Moçambique",
+            "Angola",
+            "Cabo Verde",
+            "Guiné-Bissau",
+            "São Tomé e Príncipe"
+          ],
+          "ler_datas": true,
+          "prova": [
+            "valor máximo de 20.000 €",
+            "inferior a 38 anos"
+          ],
+          "resumo": "Apoio aos custos de investigação de quem está a fazer doutoramento em ciências da saúde.",
+          "ficha": {
+            "Valor": "Até 20 000 euros",
+            "Duração": "Até 36 meses"
+          },
+          "requisitos": [
+            "Ter um projeto de tese já aprovado.",
+            "Ter concluído a licenciatura num PALOP.",
+            "Cumprir o limite de idade: menos de 38 anos na última edição."
+          ],
+          "rever": [
+            "valores e idade limite da nova edição"
+          ]
+        },
+        {
+          "id": "gulb-estagios",
+          "titulo": "Estágios científicos Gulbenkian em matemática e física para docentes dos PALOP",
+          "entidade": "Fundação Calouste Gulbenkian",
+          "dominio": "gulbenkian.pt",
+          "url": "https://gulbenkian.pt/bolsas-lista/estagios-cientificos-avancados-em-matematica-e-fisica-palop/",
+          "categoria": "Bolsas de Estudo",
+          "nivel": "Mestrado",
+          "paises": [
+            "Moçambique",
+            "Angola",
+            "Cabo Verde",
+            "Guiné-Bissau",
+            "São Tomé e Príncipe"
+          ],
+          "ler_datas": true,
+          "prova": [
+            "apoio mensal de 1.500 €",
+            "duração total de 3 meses"
+          ],
+          "resumo": "Estágios de três meses em Portugal para professores do ensino superior dos PALOP.",
+          "ficha": {
+            "Onde": "Portugal",
+            "Valor": "1500 euros por mês, viagem e seguro",
+            "Duração": "3 meses"
+          },
+          "requisitos": [
+            "Ter mestrado ou doutoramento em matemática, física ou área próxima.",
+            "Ter contrato com uma instituição de ensino superior dos PALOP.",
+            "Ter autorização da instituição de origem."
+          ],
+          "rever": [
+            "valores e idade limite da nova edição"
+          ]
+        }
+      ]
+    },
+    "erasmus": {
+      "ativa": true,
+      "anuncios": "permitidos",
+      "anuncios_regra": "Licença CC BY 4.0, que permite uso comercial com crédito. https://commission.europa.eu/legal-notice_en",
+      "feed": "https://www.eacea.ec.europa.eu/node/253/rss_en",
+      "catalogo": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+      "idade_maxima_anos": 1,
+      "areas": {
+        "Economic Sciences (ECO)": "economia",
+        "Political science (POL)": "ciência política",
+        "Social Sciences and Humanities (SOC)": "ciências sociais e humanidades",
+        "Environmental and Geosciences (ENV)": "ambiente e geociências",
+        "Information Science and Engineering (ENG)": "engenharia e informática",
+        "Information Technology (IT)": "tecnologias de informação",
+        "Art (ART)": "artes",
+        "History (HIS)": "história",
+        "Med (MED)": "medicina",
+        "Psycology (PSY)": "psicologia",
+        "Life Sciences (LIF)": "ciências da vida",
+        "Physics (PHY)": "física",
+        "Chemistry (CHE)": "química",
+        "Mathematics (MAT)": "matemática",
+        "Geo (GEO)": "geografia"
+      }
+    },
+    "microsoft": {
+      "ativa": false,
+      "motivo": "os termos proíbem usar os dados para servir anúncios",
+      "anuncios": "proibidos",
+      "anuncios_regra": "Secção 3(b)(12). https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use",
+      "publicos": [
+        "student",
+        "business-user",
+        "business-owner"
+      ],
+      "popularidade_minima": 0.45,
+      "excluir_titulo": "\\b(AZ|MS|SC|PL|DP|AI|MB)-\\d+|educador|educator|educa[cç][aã]o|treinador|ensino|professor|dynamics|purview|entra\\b|intune|acredita|workshop|datacenter|sem fins lucrativos|security copilot|seguran[cç]a avan[cç]ada|solu[cç][oõ]es de seguran[cç]a|gerenciamento do microsoft azure|gerenciar o ambiente|capacite sua equipe|sucesso da ia",
+      "titulo_informatica": "\\bhtml\\b|programa[cç][aã]o",
+      "titulo_negocios": "neg[oó]cio|empres|comercia"
+    },
+    "nau": {
+      "ativa": false,
+      "anuncios": "proibidos",
+      "anuncios_regra": "Uso comercial só com autorização escrita. https://www.nau.edu.pt/pt/legal/termos-e-condicoes/",
+      "autorizacao_fct": false,
+      "motivo": "os termos exigem autorização escrita da FCT",
+      "excluir_entidades": [
+        "INA",
+        "PSP",
+        "SGMAI"
+      ],
+      "excluir_titulo": "deprecated|teste|recap",
+      "areas": {
+        "Informática e programação": "programa[cç]|programming|algoritm|blockchain|\\bcloud\\b|dados|\\bdata\\b",
+        "Línguas": "l[ií]ngua portuguesa|ingl[eê]s|comunica[cç][aã]o oral",
+        "Negócios e finanças": "vendas|neg[oó]cio|business|empreend|finan[cç]",
+        "Competências digitais": "digital|internet|ciberseg|cyber|intelig[eê]ncia artificial|produtividade"
+      }
+    }
+  }
+}

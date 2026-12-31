@@ -1,0 +1,55 @@
+name: Robô
+on:
+  schedule:
+    # 07:23 e 17:23 em Maputo
+    - cron: "23 5,15 * * *"
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: Só ensaio, sem mexer no blogue
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: robo
+jobs:
+  recolha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testes
+        run: python3 testes/teste_robo.py && python3 testes/teste_blogger.py
+      - name: Recolher e publicar
+        env:
+          BLOGGER_CREDENCIAIS: ${{ secrets.BLOGGER_CREDENCIAIS }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ENSAIO: ${{ inputs.ensaio }}
+        run: |
+          if [ "$ENSAIO" = "true" ]; then
+            python3 robo/robo.py
+          elif [ -z "$BLOGGER_CREDENCIAIS" ]; then
+            echo "::warning::Falta o segredo BLOGGER_CREDENCIAIS. Corri só o ensaio."
+            python3 robo/robo.py
+          else
+            python3 robo/robo.py --blogger
+          fi
+      - name: Relatório
+        if: always()
+        run: |
+          if [ -f robo/ensaio/relatorio.txt ]; then
+            { echo '```'; cat robo/ensaio/relatorio.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Guardar o registo
+        if: always()
+        run: |
+          if [ -f robo/registo.json ]; then
+            git add robo/registo.json
+            if ! git diff --cached --quiet; then
+              git config user.name "robo"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "Registo do robô"
+              git push
+            fi
+          fi
