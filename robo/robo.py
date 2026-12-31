@@ -282,7 +282,7 @@ def percurso(c):
         estado = "Está neste curso" if atual else "Em breve no portal" if not s["url"] else "A seguir" if n == aqui + 1 else ""
         bola = ("background:#FFC83D;border:3px solid #FFC83D" if atual else "background:#fff;border:3px solid #FFC83D" if s["url"] else "background:#fff;border:3px dashed #C9CFD1")
         dentro = (f"<strong style='display:block;line-height:1.35{';text-decoration:underline;text-underline-offset:3px' if s['url'] and not atual else ''}'>{escape(s['titulo'])}</strong><span style='display:block;line-height:1.5'>{escape(s['nota'])}</span>"
-                  + (f"<small style='margin-right:10px'>Canal: {escape(s['canal'])}</small>" if s.get("canal") else "")
+                  + (f"<small style='margin-right:10px'>Oferecido por <strong>{escape(s['canal'])}</strong></small>" if s.get("canal") else "")
                   + (f"<small style='display:inline-block;margin-top:4px;padding:2px 12px;border-radius:99px;font-weight:700;color:#0B2B33;background:{'#FFC83D' if atual else '#fff'}'>{estado}</small>" if estado else ""))
         if s["url"] and not atual:
             dentro = f"<a href='{escape(s['url'])}' style='display:block;color:inherit;text-decoration:none'>{dentro}</a>"

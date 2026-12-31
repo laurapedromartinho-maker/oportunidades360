@@ -198,14 +198,30 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
         feitos = [r for r in registo.values() if r.get("criado") == hoje and "rascunho" in r]
         restam = {False: cfg["maximo_por_dia"] - sum(not r["rascunho"] for r in feitos),
                   True: cfg["maximo_rascunhos"] - sum(r["rascunho"] for r in feitos)}
+        recusadas = criadas = 0
         for c in itens:
             tipo = bool(c.get("rascunho"))
             if c["id"] in registo or not c["confirmado"] or restam[tipo] <= 0:
                 continue
             p, rascunho = preparar(c), tipo or modo == "rascunho"
-            feito = tentar(("rascunho criado: " if rascunho else "PUBLICADO: ") + p["title"],
-                           lambda: blog.criar(p["title"], marcar(p["body"], c["id"]), p["labels"], rascunho), ENTRE_NOVAS)
+            try:
+                feito = tentar(("rascunho criado: " if rascunho else "PUBLICADO: ") + p["title"],
+                               lambda: blog.criar(p["title"], marcar(p["body"], c["id"]), p["labels"], rascunho), ENTRE_NOVAS)
+            except Erro as e:
+                if e.codigo != 403:
+                    raise
+                # Tudo o resto já funcionou, por isso não é a autorização. Tenta uma publicação diferente:
+                # se também for recusada, o Blogger não aceita mais por agora
+                recusadas += 1
+                if recusadas == 2:
+                    linhas.append("O Blogger não aceita mais publicações novas por agora. O resto fica para a próxima recolha.")
+                    if criadas:
+                        falhas -= recusadas
+                    break
+                pausa(ESPERAS[0])
+                continue
             if feito is not None:
+                criadas += 1
                 restam[tipo] -= 1
                 registo[c["id"]] = {"post": feito["id"], "criado": hoje, "prazo": c.get("prazo"), "rascunho": tipo}
                 if c["id"].startswith("yt:"):
@@ -236,7 +252,7 @@ def ligar_percursos(percursos, atuais, titulos, no_blogue=None, registo=None, in
                 url = re.sub(r"^http:", "https:", url)
             if ident in invalidos or s["id"] not in titulos:
                 continue
-            canal = (registo.get(ident, {}).get("dados") or [None])[0] if url else None
+            canal = (registo.get(ident, {}).get("dados") or [None])[0] or s.get("canal")
             passos.append(dict(id=ident, titulo=titulos[s["id"]], nota=s["nota"], url=url, canal=canal))
         if len(passos) > 1:
             for s in passos:
@@ -251,5 +267,5 @@ def dados(c):
         # O número muda quando muda o aspecto da lista, para os cursos já publicados se actualizarem
         base.append("4:" + hashlib.sha256(json.dumps(c["lista_aulas"], ensure_ascii=False).encode()).hexdigest()[:12])
     if c.get("percurso"):
-        base.append("p2:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
+        base.append("p3:" + hashlib.sha256(json.dumps(c["percurso"], ensure_ascii=False).encode()).hexdigest()[:12])
     return base

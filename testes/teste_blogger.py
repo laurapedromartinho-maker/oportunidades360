@@ -73,7 +73,7 @@ class Testes(unittest.TestCase):
         return {p["title"]: p["status"] for p in self.s.posts.values() if p["id"] != "dono"}
 
     def test_percursos(self):
-        cfg = dict(percursos=[dict(nome="Inglês & mais", frase="Do zero.", passos=[dict(id=str(n), nota=f"Nota {n}") for n in (1, 2, 3)])], titulos={"1": "Um", "2": "Dois", "3": "Três"})
+        cfg = dict(percursos=[dict(nome="Inglês & mais", frase="Do zero.", passos=[dict(id=str(n), nota=f"Nota {n}", canal=f"Canal {n}") for n in (1, 2, 3)])], titulos={"1": "Um", "2": "Dois", "3": "Três"})
         self.correr([curso(1), curso(2), curso(4)], **cfg)
         self.assertIn("primeiro curso", self.s.posts["1"]["content"])
         self.assertIn("este é o passo 2 de 3", self.s.posts["2"]["content"])
@@ -87,6 +87,7 @@ class Testes(unittest.TestCase):
         segundo = self.s.posts["2"]["content"]
         self.assertIn("veja primeiro <a href='https://x.blogspot.com/1.html'", segundo)
         self.assertIn("Em breve no portal", texto)
+        self.assertIn("Oferecido por <strong>Canal 3</strong>", texto)  # também nos que ainda não saíram
         self.assertNotIn("x.blogspot.com/1.html", texto)
         self.assertEqual(self.correr([curso(1), curso(2), curso(4)], dias=1, **cfg)[0], ["nada a fazer"])
         # um curso que deixou de existir sai do percurso
@@ -215,7 +216,26 @@ class Testes(unittest.TestCase):
     def test_acesso_recusado_para_logo(self):
         self.s.falhar = {"POST": 403}
         self.assertTrue(self.correr([vaga(n) for n in range(5)])[1])
-        self.assertEqual(sum(m == "POST" for m, _ in self.s.pedidos), 1)
+        self.assertEqual(sum(m == "POST" for m, _ in self.s.pedidos), 2)
+
+    def test_uma_recusada_nao_trava_as_outras(self):
+        criar = blogger.Blogger.criar
+
+        def recusa(maus):
+            def f(b, titulo, *resto):
+                if any(m in titulo for m in maus):
+                    raise blogger.Erro("HTTP 403: forbidden", 403)
+                return criar(b, titulo, *resto)
+            return mock.patch.object(blogger.Blogger, "criar", f)
+        with recusa(["Curso 1"]):
+            linhas, erros = self.correr([curso(n) for n in range(4)])
+        self.assertEqual((len(self.estados()), erros), (3, True))
+        # depois de algumas, o Blogger deixa de aceitar: pára, sem dar a corrida como falhada
+        with recusa(["Curso 1", "Curso 6", "Curso 7"]):
+            linhas, erros = self.correr([curso(n) for n in (5, 6, 7, 8)], dias=1)
+        self.assertFalse(erros)
+        self.assertIn("não aceita mais", linhas[-1])
+        self.assertEqual(len(self.estados()), 4)
 
     def test_blogue_errado_e_credenciais(self):
         b = blogger.Blogger("1", CRED, self.s)

@@ -541,15 +541,18 @@
           "passos": [
             {
               "id": "PLxJY3neuatlrhpLKDWOYQgQ3XPBWV-D_K",
-              "nota": "As primeiras palavras e frases."
+              "nota": "As primeiras palavras e frases.",
+              "canal": "ABC Fluent"
             },
             {
               "id": "PLHz_AreHm4dl8FBQLBC0bWSdL2FGmZnne",
-              "nota": "Apresentar-se e falar do dia a dia."
+              "nota": "Apresentar-se e falar do dia a dia.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9",
-              "nota": "O curso longo, para aprofundar."
+              "nota": "O curso longo, para aprofundar.",
+              "canal": "Kultivi"
             }
           ]
         },
@@ -559,19 +562,23 @@
           "passos": [
             {
               "id": "PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV",
-              "nota": "Pensar como um programador, sem linguagem nenhuma."
+              "nota": "Pensar como um programador, sem linguagem nenhuma.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6",
-              "nota": "Os primeiros programas."
+              "nota": "Os primeiros programas.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye",
-              "nota": "Decisões e repetições."
+              "nota": "Decisões e repetições.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH",
-              "nota": "Listas, dicionários e funções."
+              "nota": "Listas, dicionários e funções.",
+              "canal": "Curso em Vídeo"
             }
           ]
         },
@@ -581,15 +588,18 @@
           "passos": [
             {
               "id": "PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n",
-              "nota": "A estrutura e o aspecto da página."
+              "nota": "A estrutura e o aspecto da página.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1",
-              "nota": "Dar movimento à página."
+              "nota": "Dar movimento à página.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA",
-              "nota": "Guardar o trabalho e pôr a página no ar."
+              "nota": "Guardar o trabalho e pôr a página no ar.",
+              "canal": "Curso em Vídeo"
             }
           ]
         },
@@ -599,23 +609,28 @@
           "passos": [
             {
               "id": "PLFKhhNd35zq8TY5Ux_bxSZDLAasXGCu0v",
-              "nota": "Conhecer o computador e o Windows."
+              "nota": "Conhecer o computador e o Windows.",
+              "canal": "Prime Cursos do Brasil"
             },
             {
               "id": "PLHz_AreHm4dkxM_0dinX7l_WUxpG-VrC-",
-              "nota": "Escrever e formatar documentos."
+              "nota": "Escrever e formatar documentos.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PL-QAz5R5Rlm5RZeEw-myPQ0psShn9O3vR",
-              "nota": "As primeiras folhas de cálculo."
+              "nota": "As primeiras folhas de cálculo.",
+              "canal": "Certificado Cursos Online"
             },
             {
               "id": "PLFKhhNd35zq8DJTr8ucZVHIbf64XCObbL",
-              "nota": "Rever as bases e chegar às tabelas dinâmicas."
+              "nota": "Rever as bases e chegar às tabelas dinâmicas.",
+              "canal": "Prime Cursos do Brasil"
             },
             {
               "id": "PLFKhhNd35zq90tdc3PYpx4IA-SoxSNlmN",
-              "nota": "Transformar dados em relatórios."
+              "nota": "Transformar dados em relatórios.",
+              "canal": "Prime Cursos do Brasil"
             }
           ]
         },
@@ -625,15 +640,18 @@
           "passos": [
             {
               "id": "PLHz_AreHm4dn1JHgN9wpbIUhzZmycYQXW",
-              "nota": "As peças e a montagem."
+              "nota": "As peças e a montagem.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dlIXleu20uwPWFOSswqLYbV",
-              "nota": "Instalar e usar outro sistema."
+              "nota": "Instalar e usar outro sistema.",
+              "canal": "Curso em Vídeo"
             },
             {
               "id": "PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP",
-              "nota": "Ligar os computadores entre si."
+              "nota": "Ligar os computadores entre si.",
+              "canal": "Curso em Vídeo"
             }
           ]
         },
@@ -643,15 +661,18 @@
           "passos": [
             {
               "id": "PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah",
-              "nota": "Criar logo, sem instalar nada."
+              "nota": "Criar logo, sem instalar nada.",
+              "canal": "Leandro Biffi"
             },
             {
               "id": "PLlSoD8PAohqSxr1GardoHDXh0o43bfOXm",
-              "nota": "As regras por trás de um bom trabalho."
+              "nota": "As regras por trás de um bom trabalho.",
+              "canal": "COISAS DE DESIGNER"
             },
             {
               "id": "PL36fy0HIN6VrzMqqsa8I6q3zYR7nSDZmK",
-              "nota": "A ferramenta dos profissionais."
+              "nota": "A ferramenta dos profissionais.",
+              "canal": "Matheus Penteado ⚡️"
             }
           ]
         },
@@ -661,15 +682,18 @@
           "passos": [
             {
               "id": "PLHGhyJo8a3XmuI8ibnoi81xnjp5PQYXNW",
-              "nota": "Débito, crédito e conceitos de base."
+              "nota": "Débito, crédito e conceitos de base.",
+              "canal": "Contabilidade Facilitada"
             },
             {
               "id": "PLrym7LlTMq6PcU7P9xPeuQ-kcyHKTtlXv",
-              "nota": "Treinar com casos práticos."
+              "nota": "Treinar com casos práticos.",
+              "canal": "ACCOUNTING +258"
             },
             {
               "id": "PLFKO23Hi285O5yM3W8d-TZWYpkjkZnF8T",
-              "nota": "Só para quem trabalha com as regras de Angola."
+              "nota": "Só para quem trabalha com as regras de Angola.",
+              "canal": "António Francisco_Contabilidade Angolana Online"
             }
           ]
         },
@@ -679,11 +703,13 @@
           "passos": [
             {
               "id": "PL-QAz5R5Rlm6_CtSEyMB4AT7WmZR_HxbZ",
-              "nota": "O que se faz num escritório."
+              "nota": "O que se faz num escritório.",
+              "canal": "Certificado Cursos Online"
             },
             {
               "id": "PLSCUjpB1UVuhmhKAD83dnAnRMd97_VrRx",
-              "nota": "Candidatar-se e responder bem."
+              "nota": "Candidatar-se e responder bem.",
+              "canal": "Aline Meireles"
             }
           ]
         }
