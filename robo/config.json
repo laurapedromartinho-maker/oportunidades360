@@ -12,7 +12,7 @@
     "modo": "publicar",
     "renovar_ate_dias": 25
   },
-  "maximo_por_dia": 10,
+  "maximo_por_dia": 20,
   "maximo_rascunhos": 10,
   "fontes": {
     "youtube": {
