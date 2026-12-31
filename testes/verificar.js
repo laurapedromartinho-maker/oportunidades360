@@ -23,12 +23,12 @@
     'sem experiencia': nomes(semexp) === 'Emprego sem prazo' && semexp.querySelector('[name=semexp]').checked,
     'pesquisa breve por ordem': nomes(breve).startsWith('Bolsa termina hoje|Bolsa de mestrado'),
     'aviso de burlas so nas vagas': !!vaga.querySelector('.burla') && !futura.querySelector('.burla'),
-    'futura fora das bolsas abertas': !t(ini, '#bolsas ul').includes('so abre'),
-    'bolsas abertas continuam': t(ini, '#bolsas ul').includes('Lisboa') && t(ini, '#bolsas ul').includes('termina hoje'),
-    'total = 8 abertas': t(ini, '.nums').startsWith('8oportunidades'),
-    'ultimas sem encerradas': !t(ini, '#principal').includes('ncerrad'),
-    'ultimas tem 6 cartoes': ini.querySelectorAll('#principal .card').length === 6,
-    'proximo prazo aparece': t(ini, '.proximo').includes('termina hoje'),
+    'cartoes leves': !/Publicado a|Abre a|Texto/.test(t(ini, '#principal .grelha') + t(ini, '#cursos') + t(ini, '#guias')),
+    'sem repetir bolsas nem proximo prazo': !ini.querySelector('#bolsas') && !ini.querySelector('.proximo'),
+    'ultimas sem cursos nem guias': !/Curso online|Guia:/.test(t(ini, '#principal')),
+    'ultimas sem encerradas': !t(ini, '#principal .grelha').includes('ncerrad'),
+    'ultimas sem repetir as que terminam em breve': ini.querySelectorAll('#principal .card').length === 5 && !t(ini, '#principal').includes('termina hoje'),
+    'cursos e guias nas suas partes': t(ini, '#cursos').includes('Curso online') && t(ini, '#guias').includes('Guia:'),
     'destaques aparecem': t(ini, '#destaques').includes('Fellowship'),
     'futura continua na pesquisa': t(exp, '.grelha').includes('Abre a '),
     'aviso fora da pesquisa normal': !t(exp, '.grelha').includes('Aviso do portal'),
@@ -46,9 +46,9 @@
     'encerrada no cartao': etq(todas, 'Bolsa encerrada') === 'Encerrado',
     'sem prazo nao inventa dias': etq(exp, 'Curso online') === null && etq(exp, 'data invalida') === null,
     'dias em falta na pagina de categoria': etq(cat, 'mestrado em Lisboa') === 'Faltam 5 dias',
-    'dias em falta na lista de bolsas': t(ini, '#bolsas ul').includes('Faltam 5 dias'),
+    'dias em falta nas ultimas': /Faltam 90 dias/.test(t(ini, '#principal')),
     'pagina de categoria mostra encerradas': t(cat, '.grelha').includes('Encerrado')
   };
   document.querySelectorAll('iframe').forEach(f => f.remove());
-  return JSON.stringify({ falhas: Object.keys(r).filter(k => !r[k]), passaram: Object.values(r).filter(Boolean).length, total: Object.keys(r).length, nums: t(ini, '.nums') });
+  return JSON.stringify({ falhas: Object.keys(r).filter(k => !r[k]), passaram: Object.values(r).filter(Boolean).length, total: Object.keys(r).length });
 })()
