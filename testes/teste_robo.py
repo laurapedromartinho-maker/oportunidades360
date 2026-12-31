@@ -1,6 +1,7 @@
 """Testes do robô, sem internet. Correr: python testes/teste_robo.py"""
-import datetime as dt, json, sys, unittest, urllib.error, xml.etree.ElementTree as E
+import datetime as dt, json, os, sys, unittest, urllib.error, xml.etree.ElementTree as E
 from pathlib import Path
+from unittest import mock
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "robo"))
 import empregos
@@ -92,6 +93,14 @@ class Testes(unittest.TestCase):
             with self.assertRaises(ValueError):
                 robo.confirmar_lista("x", "k", mau)
 
+    def test_so_as_primeiras_aulas(self):
+        cfg = {"listas": [dict(id="L", titulo="T", area="Línguas", nivel=None, lingua="Português", resumo="R", ate=16)]}
+        real = robo.confirmar_lista
+        with mock.patch.dict(os.environ, YOUTUBE_API_KEY="k"), mock.patch.object(robo, "confirmar_lista", lambda i, k: real(i, k, api())):
+            c = robo.ler_youtube(cfg, AGORA)[0][0]
+        self.assertEqual((c["aulas"], len(c["lista_aulas"]), c["minutos"], c["fora_da_lista"]), (16, 16, 168, 44))
+        self.assertIn("mais 44 vídeos", robo.corpo(c))
+
     def test_corpo_seguro_e_etiquetas(self):
         c = dict(titulo="T", area="Línguas", fonte="YouTube", url="https://a.b/?x=1&y='", resumo="<script>x</script>", incorporar="PL1", nivel="Iniciante", minutos=61)
         x = E.fromstring(robo.corpo(c))
@@ -106,7 +115,13 @@ class Testes(unittest.TestCase):
         self.assertEqual([a.get("target") for a in x.iter("a")][:2], ["aulas", "aulas"])
         self.assertEqual(x.find(".//iframe").get("name"), "aulas")
         self.assertNotIn("sticky", com)  # o vídeo preso tapava a lista
-        self.assertIn("scrollIntoView", x.find(".//ol//a").get("onclick"))
+        self.assertIn("scrollIntoView", com)
+        self.assertNotIn("overflow-y", com)  # nem barra de deslizar dentro da página
+        self.assertIsNone(x.find(".//details"))
+        muitas = lambda n: [[str(i), f"A{i}", 60] for i in range(n)]
+        grupos = lambda n: ["".join(s.itertext()) for s in E.fromstring(robo.corpo({**c, "lista_aulas": muitas(n)})).iter("summary")]
+        self.assertEqual(grupos(25), ["Aulas 1 a 10 (10:00)", "Aulas 11 a 20 (10:00)", "Aulas 21 a 25 (5:00)"])
+        self.assertEqual(grupos(21), ["Aulas 1 a 10 (10:00)", "Aulas 11 a 21 (11:00)"])
         texto = "".join(x.itertext())
         for t in ("Todas as aulas (2)", "1. Aula <1> & 'x'", "1:05", "1:02:05"):
             self.assertIn(t, texto)

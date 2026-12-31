@@ -133,10 +133,16 @@ def ler_youtube(cfg, agora):
             if isinstance(e, Indisponivel):
                 invalidos.append("yt:" + lista["id"])
             continue
+        # "ate": só as primeiras aulas, quando o canal juntou ao curso vídeos soltos
+        fora, ate = 0, lista.get("ate")
+        if ate and info.get("lista") and len(info["lista"]) > ate:
+            fora = len(info["lista"]) - ate
+            info["lista"] = info["lista"][:ate]
+            info.update(aulas=ate, minutos=sum(x[2] for x in info["lista"]) // 60)
         saida.append(dict(id="yt:" + lista["id"], fonte="YouTube", canal=info["canal"], titulo=lista["titulo"],
                           url="https://www.youtube.com/playlist?list=" + lista["id"], area=lista["area"],
                           nivel=lista["nivel"], minutos=info["minutos"], aulas=info["aulas"], resumo=lista["resumo"],
-                          lingua=lista["lingua"], incorporar=lista["id"], primeira=info.get("primeira"), lista_aulas=info.get("lista"), confirmado=bool(chave)))
+                          lingua=lista["lingua"], incorporar=lista["id"], primeira=info.get("primeira"), lista_aulas=info.get("lista"), fora_da_lista=fora, confirmado=bool(chave)))
     if not chave:
         avisos.append("YouTube: sem YOUTUBE_API_KEY. Só confirmei que as listas existem; falta confirmar se todas as aulas são públicas e incorporáveis.")
     if not saida and not invalidos:
@@ -290,23 +296,44 @@ def percurso(c):
     return aviso, bloco
 
 
+# Ao tocar numa aula: volta ao leitor e deixa essa aula marcada na lista
+TOCAR = ("var a=event.target.closest('a[target=aulas]');if(a){this.querySelectorAll('a[target=aulas]').forEach(function(x){x.style.background=''});"
+         "a.style.background='#FFE9AE';this.scrollIntoView()}")
+
+
+def relogio(segundos):
+    h, resto = divmod(segundos, 3600)
+    return (f"{h}:{resto // 60:02}" if h else str(resto // 60)) + f":{resto % 60:02}"
+
+
 def aulas(c):
-    """Todas as aulas. Cada ligação abre no leitor da página (target), sem precisar de código no tema.
+    """Todas as aulas, em grupos de 10 que abrem e fecham. Cada ligação abre no leitor da página (target), sem código no tema.
 
     O YouTube exige miniaturas de 120x70 ou mais e o leitor à vista quando começa: por isso a página volta a ele quando se toca numa aula.
     """
-    if not c.get("lista_aulas"):
+    todas = c.get("lista_aulas")
+    if not todas:
         return ""
-    linhas = []
-    for n, (video, titulo, segundos) in enumerate(c["lista_aulas"], 1):
-        h, resto = divmod(segundos, 3600)
-        tempo = (f"{h}:{resto // 60:02}" if h else str(resto // 60)) + f":{resto % 60:02}"
-        linhas.append(f"<li style='border-bottom:1px solid rgba(0,0,0,.12)'><a href='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}&amp;autoplay=1' target='aulas' onclick=\"this.closest('ol').parentNode.scrollIntoView()\" "
-                      "style='display:flex;gap:14px;align-items:center;padding:10px 4px;text-decoration:none'>"
-                      f"<img src='https://i.ytimg.com/vi/{escape(video)}/mqdefault.jpg' alt='' width='128' height='72' loading='lazy' style='width:128px;height:72px;flex:none;border-radius:10px;object-fit:cover'/>"
-                      f"<span>{n}. {escape(titulo)}<br/><small>{tempo}</small></span></a></li>")
-    return (f"<h2>Todas as aulas ({len(linhas)})</h2><p>Toque numa aula para a ver aqui mesmo. Os vídeos são do YouTube.</p>"
-            "<ol style='list-style:none;padding:0;max-height:400px;overflow-y:auto'>" + "".join(linhas) + "</ol>")
+    linhas = [f"<li style='margin:0'><a href='https://www.youtube.com/embed/{escape(v)}?list={escape(c['incorporar'])}&amp;autoplay=1' target='aulas' "
+              "style='display:flex;gap:16px;align-items:center;padding:10px;border-radius:16px;color:inherit;text-decoration:none'>"
+              f"<img src='https://i.ytimg.com/vi/{escape(v)}/mqdefault.jpg' alt='' width='128' height='72' loading='lazy' style='width:128px;height:72px;margin:0;flex:none;border-radius:10px;object-fit:cover'/>"
+              f"<span style='min-width:0;line-height:1.35;overflow-wrap:anywhere'><strong>{n}.</strong> {escape(titulo)}<small style='display:block;margin-top:4px'>{relogio(s)}</small></span></a></li>"
+              for n, (v, titulo, s) in enumerate(todas, 1)]
+    grupos = [list(range(i, min(i + 10, len(todas)))) for i in range(0, len(todas), 10)]
+    if len(grupos) > 1 and len(grupos[-1]) < 4:
+        ultimo = grupos.pop()
+        grupos[-1] += ultimo
+    h = [f"<h2>Todas as aulas ({len(todas)})</h2><p>Toque numa aula para a ver aqui mesmo. Os vídeos são do YouTube.</p>"]
+    for n, g in enumerate(grupos):
+        lista_ = f"<ol start='{g[0] + 1}' style='list-style:none;margin:0;padding:0 6px 6px'>" + "".join(linhas[i] for i in g) + "</ol>"
+        if len(grupos) == 1:
+            h.append(lista_)
+            continue
+        h.append(f"<details{' open=' + chr(39) + 'open' + chr(39) if n == 0 else ''} style='margin:0 0 12px;padding:0;border:2px solid #E3E8E9;border-radius:20px;overflow:hidden'>"
+                 f"<summary style='padding:16px 20px;cursor:pointer;font-weight:700'>Aulas {g[0] + 1} a {g[-1] + 1} <small style='font-weight:400'>({relogio(sum(todas[i][2] for i in g))})</small></summary>{lista_}</details>")
+    if c.get("fora_da_lista"):
+        h.append(f"<p>Mostramos as primeiras {len(todas)} aulas, que formam o curso. O canal tem mais {c['fora_da_lista']} vídeos sobre o tema na mesma lista do YouTube.</p>")
+    return "".join(h)
 
 
 def corpo(c):
@@ -325,7 +352,7 @@ def corpo(c):
     if c.get("incorporar"):
         # Com a primeira aula no endereço, o Blogger usa a imagem dela no cartão. Só com a lista, mostra uma imagem cinzenta.
         video = c.get("primeira") or "videoseries"
-        h.append("<div style='scroll-margin-top:100px'><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0' loading='lazy' "
+        h.append(f"<div style='scroll-margin-top:100px' onclick=\"{TOCAR}\"><iframe name='aulas' title='Aulas em vídeo' style='width:100%;aspect-ratio:16/9;height:auto;min-height:200px;border:0' loading='lazy' "
                  "allow='autoplay; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen='allowfullscreen' "
                  f"src='https://www.youtube.com/embed/{escape(video)}?list={escape(c['incorporar'])}'></iframe>" + aulas(c) + "</div>")
     h.append(bloco)
