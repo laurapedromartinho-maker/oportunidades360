@@ -77,6 +77,11 @@ def page(v,ctx):
   h=E.Element('html')
   for c in root:ren(c,h,v,ctx)
   return '<!DOCTYPE html>'+E.tostring(h,encoding='unicode',method='html')
+def pagina(p):
+  # O texto das páginas está em docs/paginas, com o mesmo nome do endereço
+  f=__file__.replace('testes','docs',1).replace('simulador.py','paginas/'+re.sub(r'[^a-z0-9-]','',p[3:-5])+'.html')
+  try:return '<div>'+open(f,encoding='utf8').read()+'</div>'
+  except OSError:return '<p>Página por escrever no Blogger.</p>'
 class H(BaseHTTPRequestHandler):
   def log_message(s,*a):pass
   def do_GET(s):
@@ -91,7 +96,7 @@ class H(BaseHTTPRequestHandler):
     elif p=='/verificar.js':ct='text/javascript';b=open(__file__.replace('simulador.py','verificar.js'),encoding='utf8').read()
     elif p=='/':b=page('home',dict(posts=posts[:6]))
     elif p=='/p/explorar.html':b=page('page',dict(posts=[dict(title='Explorar',labels=[],url=p,date='')],body="<div id='explorar'>.</div>"))
-    elif p.startswith('/p/'):b=page('page',dict(posts=[dict(title=p[3:-5].replace('-',' ').capitalize(),labels=[],url=p,date='')],body='<p>Página por escrever no Blogger.</p>'))
+    elif p.startswith('/p/'):b=page('page',dict(posts=[dict(title=p[3:-5].replace('-',' ').capitalize(),labels=[],url=p,date='')],body=pagina(p)))
     elif p.startswith('/search/label/'):
       l=p.split('/')[-1];b=page('list',dict(posts=[x for x in posts if l in x['labels']],label=l))
     elif any(x['url']==p for x in posts):b=page('post',dict(posts=[x for x in posts if x['url']==p],body=next(x for x in posts if x['url']==p).get('body') or "<div><p>Texto</p><p>Estado: <span data-estado='1'>?</span></p><a class='oficial' href='https://example.org/x'>Oficial</a></div>"))
