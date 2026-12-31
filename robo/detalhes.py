@@ -19,9 +19,9 @@ Usa só o que o anúncio diz. Não inventes nem deduzas. Se algo não vem no an�
 Não incluas ligações, emails, telefones nem elogios à empresa.
 Responde só com um objeto JSON com estas chaves:
 "resumo": 1 ou 2 frases sobre o que a empresa faz e o que procura;
-"requisitos": lista do que é obrigatório (estudos, anos de experiência, línguas, ferramentas, país onde tem de viver);
+"requisitos": lista COMPLETA do que o anúncio pede como obrigatório, até 9 pontos. Primeiro o que elimina logo um candidato (país onde tem de viver, estudos, anos de experiência, línguas, ferramentas), depois as capacidades pessoais pedidas, como atenção ao pormenor ou aguentar trabalho repetitivo. Percorre toda a secção de requisitos do anúncio e não deixes nenhum de fora: junta os parecidos num só ponto;
 "valoriza": lista do que ajuda mas não é obrigatório;
-"condicoes": lista de horários, viagens, tipo de contrato, vistos e direito a trabalhar;
+"condicoes": lista de horários, viagens, tipo de contrato, vistos e direito a trabalhar. Não digas que é remoto, a página já o diz;
 "tarefas": lista com as 3 tarefas principais, no máximo;
 "oferece": lista de benefícios concretos;
 "documentos": lista do que é preciso enviar;
@@ -37,6 +37,16 @@ def so_texto(html):
 
 def numeros(texto):
     return {re.sub(r"\D", "", n) for n in re.findall(r"\d+(?:[.,\s]\d{3})*", texto)}
+
+
+POR_EXTENSO = {p: str(n) for n, ps in enumerate(("", "one once um uma", "two twice dois duas", "three três", "four quatro", "five cinco", "six seis", "seven sete", "eight oito",
+                                               "nine nove", "ten dez", "eleven onze", "twelve doze")) for p in ps.split()}
+
+
+def numeros_do_anuncio(texto):
+    """Conta também os escritos por extenso (twice-yearly) e as horas da tarde (11 PM são 23)."""
+    tarde = {str(int(h) + 12) for h in re.findall(r"(?i)\b(1[01]|[1-9])(?::\d\d)?\s*p\.?m\b", texto)}
+    return numeros(texto) | tarde | {POR_EXTENSO[p] for p in re.findall(r"[^\W\d_]+", texto.lower()) if p in POR_EXTENSO}
 
 
 def copia(novo, original, n=12):
@@ -67,7 +77,7 @@ def validar(d, original=None):
     if any(len(x) > 500 or re.search(r"https?:|www\.|[<>]", x) for x in partes):
         raise ValueError("texto longo de mais ou com ligações")
     if original is not None:
-        a_mais = numeros(" ; ".join(partes)) - numeros(original)
+        a_mais = numeros(" ; ".join(partes)) - numeros_do_anuncio(original)
         if a_mais:
             raise ValueError("números que não estão no anúncio: " + ", ".join(sorted(a_mais)))
         if any("@" in x or copia(x, original) for x in partes):
@@ -76,6 +86,14 @@ def validar(d, original=None):
 
 
 def resumir(titulo, original, modelo, chave, enviar):
+    """Duas tentativas: se o primeiro texto for recusado, o segundo costuma vir certo."""
+    try:
+        return pedir_resumo(titulo, original, modelo, chave, enviar)
+    except ValueError:
+        return pedir_resumo(titulo, original, modelo, chave, enviar)
+
+
+def pedir_resumo(titulo, original, modelo, chave, enviar):
     corpo = {"contents": [{"role": "user", "parts": [{"text": f"{PEDIDO}\n\n<anuncio>\n{titulo}\n{original[:14000]}\n</anuncio>"}]}]}
     r = enviar("POST", API.format(modelo), json.dumps(corpo, ensure_ascii=False).encode("utf-8"),
                {"x-goog-api-key": chave, "Content-Type": "application/json"}, True)

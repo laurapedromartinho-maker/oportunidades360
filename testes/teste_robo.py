@@ -210,6 +210,8 @@ class Testes(unittest.TestCase):
         for mau in ({**bom, "requisitos": ["Um só."]}, {**bom, "requisitos": ["Inglês.", "5 anos."]}, {**bom, "tarefas": ["Ver https://x.y"]}, {**bom, "requisitos": "texto"}, [], None):
             with self.assertRaises(ValueError):
                 detalhes.validar(mau, texto)
+        detalhes.validar({**bom, "condicoes": ["2 encontros por ano.", "Até às 23h."]}, "2 years, twice-yearly sprints, 7 AM to 11 PM")
+        self.assertEqual(detalhes.numeros_do_anuncio("Three calls, 12pm-2am, 36,500 EUR"), {"3", "12", "2", "36500"})
         self.assertTrue(detalhes.copia("a b c d e f g h i j k l", "x a b c d e f g h i j k l"))
         cfg = dict(modelo="m", fontes_permitidas=["jobicy"], maximo_por_recolha=1)
 
@@ -229,7 +231,7 @@ class Testes(unittest.TestCase):
         cerca = "```json\n" + json.dumps(bom) + "\n```"
         g, linhas, pedidos = correr("SEGREDO", cerca)
         self.assertEqual((g, len(pedidos)), ({"jobicy": ["jobicy:1"], "himalayas": [], "microsoft": ["ms:1"]}, 1))  # limite por recolha; Himalayas nunca é enviada
-        for chave, resposta, n in ((None, cerca, 0), ("SEGREDO", "não sei", 2), ("SEGREDO", OSError("x"), 1)):
+        for chave, resposta, n in ((None, cerca, 0), ("SEGREDO", "não sei", 4), ("SEGREDO", OSError("x"), 1)):
             g, linhas, pedidos = correr(chave, resposta)
             self.assertEqual((g["jobicy"], len(pedidos)), ([], n))
             self.assertNotIn("SEGREDO", " ".join(linhas))
