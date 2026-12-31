@@ -233,6 +233,11 @@ class Testes(unittest.TestCase):
             g, linhas, pedidos = correr(chave, resposta)
             self.assertEqual((g["jobicy"], len(pedidos)), ([], n))
             self.assertNotIn("SEGREDO", " ".join(linhas))
+        tudo = {i: item(i) for i in ("himalayas:1", "jobicy:1", "jobicy:2", "jobicy:3")}
+        certo = {"candidates": [{"content": {"parts": [{"text": cerca}]}}]}
+        self.assertEqual(sum("CERTO" in x for x in detalhes.provar(tudo, cfg, "SEGREDO", lambda *a: certo)), 2)
+        self.assertEqual(sum("FALHOU" in x for x in detalhes.provar(tudo, cfg, "SEGREDO", lambda *a: {})), 2)
+        self.assertIn("falta", detalhes.provar(tudo, cfg, None, None)[0])
 
     def test_oficiais(self):
         base = dict(CFG["fontes"]["oficiais"]["programas"][0])

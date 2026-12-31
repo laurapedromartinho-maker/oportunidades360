@@ -87,6 +87,19 @@ def resumir(titulo, original, modelo, chave, enviar):
     return validar(d, titulo + "\n" + original)
 
 
+def provar(tudo, cfg, chave, enviar, quantas=2):
+    """Só no ensaio: pede o resumo de vagas reais e mostra-o no relatório, para se ver se a chave e os textos estão bons."""
+    if not chave:
+        return ["Prova do Gemini: falta a GEMINI_API_KEY"]
+    linhas = []
+    for c in [c for c in tudo.values() if c.get("texto") and c["id"].split(":")[0] in cfg["fontes_permitidas"]][:quantas]:
+        try:
+            linhas += [f"Prova do Gemini: {c['titulo']}: CERTO", json.dumps(resumir(c["titulo"], c["texto"], cfg["modelo"], chave, enviar), ensure_ascii=False, indent=1)]
+        except Exception as e:
+            linhas.append(f"Prova do Gemini: {c['titulo']}: FALHOU: {e}")
+    return linhas or ["Prova do Gemini: não há vagas para experimentar"]
+
+
 def completar(grupos, tudo, escritos, cfg, chave, enviar):
     """Junta os detalhes a cada item. Tira dos grupos, e deixa para outro dia, o que não os tem. Devolve as linhas do relatório."""
     linhas = []

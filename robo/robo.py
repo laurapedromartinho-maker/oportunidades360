@@ -21,7 +21,7 @@ from pathlib import Path
 
 from blogger import Blogger, Erro, enviar, sincronizar
 from comum import MUNDO, duracao, encurtar, intercalar, ligacao_segura, limpar, minutos_iso, momento, obter_json
-from detalhes import completar
+from detalhes import completar, provar
 from empregos import ler_himalayas, ler_jobicy
 from programas import ler_erasmus, ler_oficiais
 
@@ -390,6 +390,8 @@ def main(argumentos=()):
         texto = [f"ENSAIO de {agora:%Y-%m-%d %H:%M} UTC. Nada foi publicado.", "", *relatorio, "", f"Prepararia hoje {len(dia)} de {len(fila)}:"]
     texto += [f"  {i}. {linha(c)}" for i, c in enumerate(dia, 1)]
     escolhidos = {c["id"] for c in dia}
+    if not publicar:
+        texto += ["", *provar(tudo_lido, cfg["detalhes"], os.environ.get("GEMINI_API_KEY"), enviar)]
     texto += ["", "Ficariam em fila:"] + [f"  - {linha(c)}" for c in fila if c["id"] not in escolhidos]
     (pasta / "relatorio.txt").write_text("\n".join(texto) + "\n", encoding="utf-8")
     print("\n".join(texto))
