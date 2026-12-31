@@ -11,6 +11,7 @@
     ['/', '/p/explorar.html', '/p/explorar.html?estado=todas', '/p/explorar.html?area=Inform%C3%A1tica', '/2026/12/p7.html', '/2026/12/p8.html',
       '/2026/12/p2.html', '/2026/12/p3.html', '/2026/12/p10.html', '/2026/12/p9.html', '/search/label/Bolsas%20de%20Estudo'].map(abrir));
   const t = (d, s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent : ''; };
+  const etq = (d, nome) => { const c = [...d.querySelectorAll('.card')].find(c => c.querySelector('h3').textContent.includes(nome)); if (!c) return 'sem cartao'; const e = c.querySelector('.falta'); return e && e.textContent; };
   const r = {
     'futura fora das bolsas abertas': !t(ini, '#bolsas ul').includes('so abre'),
     'bolsas abertas continuam': t(ini, '#bolsas ul').includes('Lisboa') && t(ini, '#bolsas ul').includes('termina hoje'),
@@ -30,6 +31,12 @@
     'artigo encerrado': t(fim, '.fechado').includes('encerraram'),
     'aviso sem caixa de prazo nem relacionados': !t(aviso, '.prazo') && !t(aviso, '#relacionados'),
     'guia sem caixa de prazo': !t(guia, '.prazo'),
+    'dias em falta no cartao': etq(exp, 'mestrado em Lisboa') === 'Faltam 5 dias' && etq(exp, 'Estagio de verao') === 'Faltam 90 dias' && etq(exp, 'termina hoje') === 'Termina hoje',
+    'dias para abrir no cartao': etq(exp, 'so abre') === 'Abre daqui a 20 dias',
+    'encerrada no cartao': etq(todas, 'Bolsa encerrada') === 'Encerrado',
+    'sem prazo nao inventa dias': etq(exp, 'Curso online') === null && etq(exp, 'data invalida') === null,
+    'dias em falta na pagina de categoria': etq(cat, 'mestrado em Lisboa') === 'Faltam 5 dias',
+    'dias em falta na lista de bolsas': t(ini, '#bolsas ul').includes('Faltam 5 dias'),
     'pagina de categoria mostra encerradas': t(cat, '.grelha').includes('Encerrado')
   };
   document.querySelectorAll('iframe').forEach(f => f.remove());

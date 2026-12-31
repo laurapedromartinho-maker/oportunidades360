@@ -122,6 +122,31 @@ class Testes(unittest.TestCase):
         self.assertEqual(set(self.estados()), {"Bolsa"})
         self.assertEqual(self.s.posts["dono"]["content"], "<p>meu</p>")
 
+    def test_prazo_descoberto_actualiza_o_mestrado(self):
+        m = dict(id="em:1", tipo="programa", titulo="Mestrado", fonte="F", url="https://a.b", categoria="Bolsas de Estudo", nivel="Mestrado", paises=["Brasil"], resumo="r", ficha={},
+                 requisitos=[], credito=None, abre=None, prazo=None, rascunho=True, confirmado=True)
+        self.correr([m])
+        self.s.posts["1"]["status"] = "LIVE"
+        com = {**m, "prazo": "2027-02-28", "datas": [None, "2027-02-28", False]}
+        self.correr([com])
+        self.assertIn("Prazo: 2027-02-28", self.s.posts["1"]["labels"])
+        self.assertIn("28/02/2027", self.s.posts["1"]["content"])
+        self.assertEqual(self.s.posts["1"]["status"], "LIVE")
+        # Sem mudança não mexe; se a página falhar, o prazo publicado fica
+        self.assertEqual(self.correr([com])[0], ["nada a fazer"])
+        self.assertEqual(self.correr([m])[0], ["nada a fazer"])
+        self.assertIn("Prazo: 2027-02-28", self.s.posts["1"]["labels"])
+
+    def test_requisitos_novos_actualizam_a_vaga(self):
+        self.correr([vaga()])
+        com = vaga(detalhes=dict(resumo="Resumo nosso.", requisitos=["Inglês fluente."]))
+        self.correr([com])
+        self.assertIn("Inglês fluente.", self.s.posts["1"]["content"])
+        self.assertIn('data-robo="jobicy:1"', self.s.posts["1"]["content"])
+        self.assertEqual(self.correr([com])[0], ["nada a fazer"])
+        self.assertEqual(self.correr([vaga()])[0], ["nada a fazer"])  # sem resumo desta vez: fica o que está
+        self.assertEqual(self.correr([{**vaga(detalhes=dict(resumo="Outro.", requisitos=["x"])), "por_confirmar": True}])[0], ["nada a fazer"])
+
     def test_falha_ao_retirar_tenta_de_novo(self):
         self.correr([vaga(1, "2026-12-31")])
         self.s.falhar = {"DELETE": 500}
@@ -242,14 +267,16 @@ class Testes(unittest.TestCase):
         cfg["blogger"].update(dominio="x.blogspot.com", modo="publicar")
         fontes = {n: (lambda c, a: []) for n in robo.FONTES}
         prazo = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=9)).date().isoformat()
-        fontes.update(jobicy=lambda c, a: [vaga(1, prazo), vaga(2, prazo, categoria="Estágios", rascunho=True)], himalayas=lambda c, a: [vaga(9, prazo, id="himalayas:9", titulo="Não pode sair")],
+        fontes.update(jobicy=lambda c, a: [vaga(1, prazo), vaga(2, prazo, categoria="Estágios", rascunho=True), vaga(3, prazo, titulo="Sem requisitos")], himalayas=lambda c, a: [vaga(9, prazo, id="himalayas:9", titulo="Não pode sair")],
                       youtube=lambda c, a: ([curso()], ["aviso"], []))
         original = robo.recolher
         with tempfile.TemporaryDirectory() as pasta, mock.patch.object(robo, "PASTA", Path(pasta)), mock.patch.object(blogger.time, "sleep"), \
                 mock.patch.object(robo, "recolher", lambda c, r, a, f, *x: original(c, r, a, fontes, *x)), \
                 mock.patch.object(robo, "Blogger", lambda i, c: blogger.Blogger(i, c, self.s)), mock.patch.object(robo, "sincronizar", lambda *a: blogger.sincronizar(*a, pausa=lambda s: None)), \
-                mock.patch.dict(os.environ, BLOGGER_CREDENCIAIS=CRED), mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO())):
+                mock.patch.dict(os.environ, BLOGGER_CREDENCIAIS=CRED, GEMINI_API_KEY=""), mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO())):
             (Path(pasta) / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+            resumo = dict(resumo="Uma empresa procura quem atenda clientes em português.", requisitos=["Inglês.", "Português."])
+            (Path(pasta) / "resumos.json").write_text(json.dumps({"jobicy:1": resumo, "jobicy:2": resumo}), encoding="utf-8")
             self.assertEqual(robo.main([]), 0)
             self.assertEqual((self.estados(), (Path(pasta) / "registo.json").exists()), ({}, False))
             for _ in range(2):
@@ -257,6 +284,7 @@ class Testes(unittest.TestCase):
             self.assertEqual(self.estados(), {"Vaga 1": "LIVE", "Curso 1": "LIVE", "Vaga 2": "DRAFT"})
             self.assertEqual(set(json.loads((Path(pasta) / "registo.json").read_text(encoding="utf-8"))), {"jobicy:1", "jobicy:2", "yt:1"})
             relatorio = (Path(pasta) / "ensaio/relatorio.txt").read_text(encoding="utf-8")
+            self.assertIn("jobicy: 1 em espera", relatorio)
             self.assertIn("himalayas: não vai para o blogue", relatorio)
             self.assertNotIn("SEGREDO", relatorio)
             with mock.patch.dict(os.environ, BLOGGER_CREDENCIAIS=""):

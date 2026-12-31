@@ -4,7 +4,7 @@ Recolhe cursos, empregos, bolsas e programas, prepara as publicações e grava-a
 
 Uso:  python robo/robo.py              ensaio: não mexe no blogue
       python robo/robo.py --blogger    envia para o Blogger, no modo indicado em config.json (rascunho ou publicar)
-As chaves são lidas das variáveis de ambiente YOUTUBE_API_KEY e BLOGGER_CREDENCIAIS (nunca do código).
+As chaves são lidas das variáveis de ambiente YOUTUBE_API_KEY, GEMINI_API_KEY e BLOGGER_CREDENCIAIS (nunca do código).
 Só usa a biblioteca padrão do Python.
 """
 import datetime as dt
@@ -19,8 +19,9 @@ import urllib.parse
 from html import escape
 from pathlib import Path
 
-from blogger import Blogger, Erro, sincronizar
+from blogger import Blogger, Erro, enviar, sincronizar
 from comum import MUNDO, duracao, encurtar, intercalar, ligacao_segura, limpar, minutos_iso, momento, obter_json
+from detalhes import completar
 from empregos import ler_himalayas, ler_jobicy
 from programas import ler_erasmus, ler_oficiais
 
@@ -205,33 +206,58 @@ def etiquetas(c):
     return e
 
 
+def lista(titulo, itens, nivel="h2"):
+    return f"<{nivel}>{titulo}</{nivel}><ul>" + "".join(f"<li>{escape(x)}</li>" for x in itens) + "</ul>" if itens else ""
+
+
+def aptidao(c, requisitos=()):
+    """O que a pessoa tem de confirmar antes de ir à fonte."""
+    d = c.get("detalhes") or {}
+    requisitos = d.get("requisitos") or list(requisitos)
+    if not requisitos:
+        return ""
+    return ("<h2>Veja se está apto</h2><p>Confirme cada ponto antes de se candidatar. Se falhar um requisito obrigatório, o mais provável é a candidatura não avançar.</p>"
+            + lista("Requisitos obrigatórios", requisitos, "h3") + lista("Ajuda, mas não é obrigatório", d.get("valoriza"), "h3")
+            + lista("Condições a ter em conta", d.get("condicoes"), "h3"))
+
+
+def resto(c):
+    d = c.get("detalhes") or {}
+    return (lista("O que vai fazer", d.get("tarefas")) + lista("O que oferece", d.get("oferece"))
+            + lista("Documentos a preparar", d.get("documentos")) + lista("Como é a seleção", d.get("selecao")))
+
+
 def corpo_vaga(c):
+    d = c.get("detalhes") or {}
     onde = "a partir de qualquer país" if c["paises"] == [MUNDO] else "aberto a candidatos de: " + ", ".join(c["paises"])
     linhas = [("Empresa", c["empresa"]), ("Função", c["cargo"]), ("Aberta a", ", ".join(c["paises"])), ("Nível", c["nivel"]),
-              ("Contrato", c["contrato"]), ("Pagamento anunciado", c["salario"]), ("Publicada a", data_pt(c["publicado"].date().isoformat())),
-              ("O anúncio expira a", data_pt(c["prazo"]))]
+              ("Contrato", c["contrato"]), ("Pagamento", d.get("pagamento") or c["salario"] or "O anúncio não indica"),
+              ("Publicada a", data_pt(c["publicado"].date().isoformat())), ("O anúncio expira a", data_pt(c["prazo"]))]
     ficha = "".join(f"<dt>{k}</dt><dd>{escape(v)}</dd>" for k, v in linhas if v)
     url, fonte = escape(c["url"]), escape(c["fonte"])
-    return ("<div>" + f"<p>A empresa {escape(c['empresa'])} procura {escape(c['cargo'])}. É trabalho remoto, {escape(onde)}.</p>"
+    resumo = d.get("resumo") or f"A empresa {c['empresa']} procura {c['cargo']}."
+    return ("<div>" + f"<p>{escape(resumo)} É trabalho remoto, {escape(onde)}.</p>"
             f"<dl class='ficha' data-expira='1'>{ficha}<dt>Estado</dt><dd><span data-estado='1'>Aberto</span></dd>"
-            f"<dt>Fonte</dt><dd><a href='{url}'>{fonte}</a></dd></dl>"
+            f"<dt>Fonte</dt><dd><a href='{url}'>{fonte}</a></dd></dl>{aptidao(c)}{resto(c)}"
             f"<p><a class='oficial' href='{url}'>Ver a vaga e candidatar-se em {fonte}</a></p>"
-            "<div class='aviso'><p>A vaga pode fechar antes da data indicada, e o anúncio original pode estar noutra língua. "
+            "<div class='aviso'><p>" + ("Resumo em português feito pelo portal, com ajuda de inteligência artificial, a partir do anúncio. Se houver diferenças, vale o original. " if d else "")
+            + "A vaga pode fechar antes da data indicada, e o anúncio original pode estar noutra língua. "
             "Nunca pague para se candidatar nem envie dados bancários antes de ter um contrato.</p></div></div>")
 
 
 def corpo_programa(c):
+    d = c.get("detalhes") or {}
     linhas = [("Oferecido por", c["fonte"]), ("Aberta a", ", ".join(c["paises"])), ("Nível", c["nivel"]), *c["ficha"].items(),
               ("Abre a", c["abre"] and data_pt(c["abre"])), ("Prazo", data_pt(c["prazo"]) if c["prazo"] else "Ver na página oficial")]
     ficha = "".join(f"<dt>{escape(k)}</dt><dd>{escape(v)}</dd>" for k, v in linhas if v)
     if c["prazo"]:
         ficha += "<dt>Estado</dt><dd><span data-estado='1'>Ver prazo</span></dd>"
     credito = f"<p><small><a href='{escape(c['credito'][1])}'>{escape(c['credito'][0])}</a>.</small></p>" if c["credito"] else ""
-    return (f"<div><p>{escape(c['resumo'])}</p><dl class='ficha'>{ficha}</dl><h2>Quem pode concorrer</h2><ul>"
-            + "".join(f"<li>{escape(r)}</li>" for r in c["requisitos"])
-            + f"</ul><p><a class='oficial' href='{escape(c['url'])}'>Ver condições e candidatar-se na página oficial</a></p>{credito}"
-            "<div class='aviso'><p>O portal apenas divulga este programa e não recebe candidaturas. As datas e condições podem mudar: "
-            "confirme-as na página oficial. Desconfie de quem pedir dinheiro para garantir uma vaga.</p></div></div>")
+    return (f"<div><p>{escape(d.get('resumo') or c['resumo'])}</p><dl class='ficha'>{ficha}</dl>{aptidao(c, c['requisitos'])}{resto(c)}"
+            f"<p><a class='oficial' href='{escape(c['url'])}'>Ver condições e candidatar-se na página oficial</a></p>{credito}"
+            "<div class='aviso'><p>" + ("Resumo feito pelo portal, com ajuda de inteligência artificial, a partir da página oficial. Se houver diferenças, vale a página oficial. " if d else "")
+            + "O portal apenas divulga este programa e não recebe candidaturas. As datas e condições podem mudar. "
+            "Desconfie de quem pedir dinheiro para garantir uma vaga.</p></div></div>")
 
 
 def corpo(c):
@@ -328,10 +354,12 @@ def main(argumentos=()):
     agora = dt.datetime.now(dt.timezone.utc)
     tudo_lido, invalidos = {}, []
     grupos, relatorio = recolher(cfg, registo, agora, FONTES, tudo_lido, invalidos)
+    escritos = json.loads((PASTA / "resumos.json").read_text(encoding="utf-8"))
     if publicar:
         for n in [n for n in grupos if not cfg["fontes"][n].get("publicar", True)]:
             relatorio.append(f"{n}: não vai para o blogue ({cfg['fontes'][n]['publicar_motivo']})")
             del grupos[n]
+    relatorio += completar(grupos, tudo_lido, escritos, cfg["detalhes"], os.environ.get("GEMINI_API_KEY"), enviar)
     fila = [c for g in grupos.values() for c in g]
     dia = intercalar([[c for c in g if not c.get("rascunho")] for g in grupos.values()], cfg["maximo_por_dia"])
     dia += intercalar([[c for c in g if c.get("rascunho")] for g in grupos.values()], cfg["maximo_rascunhos"])

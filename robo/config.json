@@ -1,4 +1,9 @@
 {
+  "detalhes": {
+    "modelo": "gemini-3.8-flash",
+    "fontes_permitidas": ["jobicy"],
+    "maximo_por_recolha": 8
+  },
   "blogger": {
     "id": "6308316618687210877",
     "dominio": "oportaldasoportunidades.blogspot.com",
@@ -515,6 +520,18 @@
       "feed": "https://www.eacea.ec.europa.eu/node/253/rss_en",
       "catalogo": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
       "idade_maxima_anos": 1,
+      "prazos": {
+        "em:1607": {"abre": "2026-12-01", "prazo": "2027-02-28", "pagina": "https://www.emsex.eu/admissions-applications", "prova": "Application deadline: 28th February 2027"},
+        "em:1583": {"abre": "2026-12-01", "prazo": "2027-01-31", "pagina": "https://www.eu-conexus.eu/en/marine-biotechnology/", "prova": "1 December 2026 – 31 January 2027 Erasmus Mundus scholarship available", "atencao": "Este é o prazo para concorrer com bolsa. Sem bolsa, há outra fase até 30/04/2027."},
+        "em:1597": {"abre": null, "prazo": "2027-01-27", "pagina": "https://www.global-coop.eu/", "prova": "Application deadline (2-year programme) January 27, 2027 - 13:00", "atencao": "Fecha às 13:00, hora de Paris."},
+        "em:1595": {"abre": "2026-11-02", "prazo": "2027-03-15", "pagina": "https://www.tpti.eu/en/apply/apply", "prova": "Closing date for applications: 15 March 2027", "atencao": "Pede certificado de francês (B2) e de inglês (B1)."},
+        "em:1598": {"abre": "2027-01-11", "prazo": "2027-02-08", "pagina": "https://www.dcmaps.eu/apply/", "prova": "TBC 08 Feb Deadline for applicants 8 Feb 2027", "previsto": true},
+        "em:1577": {"abre": "2026-12-14", "prazo": "2027-01-15", "pagina": "https://www.up.pt/minder/web/", "prova": "End date: 15 January 2027 (23:59 CET)"},
+        "em:1580": {"abre": "2026-10-13", "prazo": "2027-01-15", "pagina": "https://www.msc-waves.eu/", "prova": "Application deadline 15 January 2027"},
+        "em:1584": {"abre": "2027-01-25", "prazo": "2027-04-04", "pagina": "https://www.quanteem.eu/registration/", "prova": "will open on January 25th, 2027 and will close on April, 4th, 2027"},
+        "em:1590": {"abre": null, "prazo": "2027-02-15", "pagina": "https://www.eusmat.net/international-studies/master/amase/application/deadlines/", "prova": "UPC, UdS, UL, MUL or UNIPD 15 February 2027", "atencao": "Quem escolher começar em Luleå (LTU) tem de concorrer até 15/01/2027."},
+        "em:1593": {"abre": "2026-11-24", "prazo": "2027-02-19", "pagina": "https://maiamaster.org/admission/", "prova": "Erasmus+ scholarships Application deadline: 19 February", "atencao": "Este é o prazo para concorrer com bolsa."}
+      },
       "areas": {
         "Economic Sciences (ECO)": "economia",
         "Political science (POL)": "ciência política",

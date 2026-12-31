@@ -1,0 +1,203 @@
+{
+ "jobicy:173561": {
+  "resumo": "A Canonical, empresa que faz o Ubuntu, procura quem ajude clientes de vários países a montar nuvens privadas e públicas. O trabalho junta três coisas: desenhar a solução, instalá-la e programar em Python.",
+  "requisitos": ["Curso superior em informática, ou experiência equivalente em engenharia de software.", "Python de nível intermédio a avançado.", "Bons conhecimentos de nuvem: Kubernetes, OpenStack, AWS, Azure, Google Cloud ou Ceph.", "Prática com Linux e redes.", "Inglês muito bom, também para apresentações a clientes."],
+  "valoriza": ["Falar uma segunda língua."],
+  "condicoes": ["Trabalha a partir de casa.", "Tem de poder viajar até 25% do tempo para eventos da empresa e de clientes."],
+  "tarefas": ["Desenhar e instalar nuvens com OpenStack, Kubernetes e Ceph.", "Programar ferramentas de código aberto em Python.", "Dar formação e apoio técnico a clientes e colegas."],
+  "oferece": ["Bónus trimestral, conforme o desempenho.", "2000 dólares por ano para formação.", "40 dias de descanso por ano, feriados incluídos.", "Dois encontros presenciais da equipa por ano."],
+  "pagamento": "O anúncio não diz o valor. Depende do país e da experiência."
+ },
+ "jobicy:173696": {
+  "resumo": "A CookUnity vende refeições de chefs em frigoríficos inteligentes. Procura, por tempo limitado, quem veja as gravações desses frigoríficos e confirme se cada compra foi bem registada.",
+  "requisitos": ["Muita atenção ao pormenor, para notar pequenas diferenças em vídeos e dados.", "Aguentar trabalho repetitivo e em grande volume sem perder o rigor.", "À-vontade com painéis e ferramentas na internet.", "Escrever com clareza, para explicar os problemas encontrados.", "Saber gerir o tempo e cumprir metas sem supervisão constante.", "Saber usar inteligência artificial para trabalhar melhor."],
+  "condicoes": ["O contrato é temporário.", "O anúncio está em inglês e não pede diploma nem anos de experiência."],
+  "tarefas": ["Ver gravações e apontar que produtos saíram ou voltaram ao frigorífico.", "Comparar com o que o sistema cobrou e corrigir os erros.", "Avisar a equipa sobre falhas que se repetem."],
+  "oferece": ["Pagamento em dólares.", "Trabalho à distância.", "Acesso a ferramentas pagas de inteligência artificial."],
+  "selecao": ["A empresa pode pedir uma breve prova de que é uma pessoa real.", "Só contacta por endereços @cookunity.com e faz entrevistas por Google Meet ou Zoom. Nunca usa WhatsApp, Telegram ou SMS, nem pede dinheiro."],
+  "pagamento": "Em dólares. O anúncio não diz o valor."
+ },
+ "jobicy:173548": {
+  "resumo": "A Binance, plataforma de compra e venda de criptomoedas, procura quem atenda clientes em francês e inglês, por conversa escrita e por pedidos de apoio.",
+  "requisitos": ["Francês fluente e inglês avançado. São os dois obrigatórios.", "Pelo menos 1 ano de experiência em atendimento ao cliente.", "Curso superior.", "Aceitar trabalhar por turnos.", "Trabalhar bem sob pressão e comunicar com clareza."],
+  "valoriza": ["Experiência em finanças ou comércio eletrónico.", "Interesse pelo setor das criptomoedas."],
+  "condicoes": ["Trabalho a partir de casa, que pode variar conforme a equipa.", "A empresa pode usar inteligência artificial para analisar currículos, mas a decisão final é de pessoas."],
+  "tarefas": ["Responder a muitos clientes por conversa escrita.", "Tratar reclamações e pedidos de confirmação de identidade.", "Passar informação às outras equipas e acompanhar até haver solução."],
+  "oferece": ["Salário e benefícios que a empresa descreve como competitivos.", "Possibilidade de crescer na carreira."]
+ },
+ "jobicy:173494": {
+  "resumo": "A Pleo, empresa europeia de gestão de despesas, procura quem crie e melhore as regras que detetam fraude com cartões. Não é um lugar de análise de casos um a um: o trabalho é sobre as regras do sistema.",
+  "requisitos": ["Experiência como analista de fraude, de risco ou em função parecida.", "Ter usado ferramentas de decisão ou motores de regras de fraude.", "Ter criado, testado ou ajustado regras de fraude.", "Conhecer bem os tipos de fraude, sobretudo com cartões e pagamentos.", "Saber analisar dados. SQL ou análise básica.", "Escrever bem em inglês, a língua da empresa."],
+  "condicoes": ["Tem de viver em Portugal, ou noutro dos países do anúncio, e já ter direito a trabalhar lá.", "A empresa não trata de vistos para esta vaga.", "Pode trabalhar à distância, no escritório ou das duas formas.", "Se já concorreu a esta mesma vaga, tem de esperar seis meses desde a última resposta."],
+  "tarefas": ["Propor, testar e acompanhar regras contra a fraude.", "Estudar alertas falsos e casos que escaparam.", "Documentar as mudanças e explicar porque foram feitas."],
+  "oferece": ["25 dias de férias, mais feriados.", "Seguro de saúde privado.", "Apoio para almoço e apoio à saúde mental.", "Licença parental paga."],
+  "documentos": ["Candidatura em inglês, só pelo sistema da empresa. Não aceitam por telefone nem por email."],
+  "pagamento": "Em Portugal: 36 500 a 43 000 euros brutos por ano, para começar"
+ },
+ "jobicy:173372": {
+  "resumo": "A Double faz um programa usado por contabilistas para organizar o trabalho com os clientes. Procura quem lidere uma equipa de programadores e ajude a resolver problemas técnicos.",
+  "requisitos": ["Viver no Brasil.", "Formação superior em ciência da computação, ou experiência equivalente.", "5 anos ou mais a construir software em produção vendido como serviço.", "Já ter liderado equipas de engenharia com bons resultados.", "Experiência comprovada com TypeScript."],
+  "valoriza": ["Já ter contratado bons engenheiros."],
+  "condicoes": ["A equipa usa React, Redux, Node.js, Express, Postgres e AWS.", "Trabalha diretamente com a direção da empresa."],
+  "tarefas": ["Orientar a equipa e desbloquear problemas técnicos.", "Decidir entre rapidez, qualidade e complexidade.", "Ajudar os programadores a tirar partido da inteligência artificial."],
+  "oferece": ["Salário e participação na empresa.", "Férias sem limite fixo."]
+ },
+ "jobicy:173288": {
+  "resumo": "A Navan organiza viagens de trabalho. Procura consultores de viagens experientes para apoiar clientes dos Estados Unidos, com horário de tarde e noite.",
+  "requisitos": ["5 anos ou mais como consultor de viagens, com reservas de avião, comboio e hotel. Obrigatório.", "3 anos ou mais com um sistema de reservas: Sabre, Amadeus ou Galileo. Obrigatório.", "Inglês fluente, falado e escrito.", "Experiência em centro de contacto ou atendimento ao cliente.", "Viver em Portugal ou aceitar mudar-se para lá."],
+  "condicoes": ["Turnos rotativos de segunda a sexta, entre o meio-dia e as 2 da manhã.", "A empresa usa inteligência artificial para avaliar currículos. Pode pedir que a sua candidatura seja vista só por pessoas."],
+  "tarefas": ["Ajudar viajantes por conversa escrita, telefone e email.", "Tratar de reservas e alterações de voo, hotel, carro e comboio.", "Cumprir tempos de resposta e metas."],
+  "documentos": ["Candidatura em inglês."]
+ },
+ "jobicy:172896": {
+  "resumo": "A Oowlish cria software para clientes dos Estados Unidos e da Europa. Procura um programador de Python para construir e manter serviços, APIs e ligações entre sistemas.",
+  "requisitos": ["Experiência profissional sólida com Python em serviços de servidor.", "Ter criado e mantido APIs e integrações entre sistemas.", "Trabalhar com bases de dados e melhorar consultas.", "Escrever testes automáticos.", "Usar contentores e conhecer entrega contínua (CI/CD).", "Saber resolver falhas em sistemas já em uso.", "Bom inglês, para falar com clientes de outros países."],
+  "valoriza": ["FastAPI, Django ou Flask.", "PostgreSQL ou MySQL.", "Docker.", "AWS, Azure ou Google Cloud.", "Microsserviços e programação assíncrona."],
+  "tarefas": ["Criar serviços e APIs em Python.", "Rever código e escrever documentação.", "Acompanhar o funcionamento das aplicações e corrigir erros."],
+  "oferece": ["Trabalho a partir de casa.", "Plano de carreira e projetos internacionais.", "Programa de inglês técnico e de conversação."],
+  "pagamento": "Conforme a experiência. O anúncio não diz o valor."
+ },
+ "jobicy:172231": {
+  "resumo": "A TRM Labs ajuda autoridades e empresas a investigar crimes financeiros. Procura quem recrute engenheiros e outros técnicos, do primeiro contacto à contratação.",
+  "requisitos": ["5 a 7 anos, ou mais, a recrutar perfis técnicos para empresas de tecnologia em crescimento com sede nos Estados Unidos.", "Já ter preenchido vagas técnicas difíceis.", "Dominar ferramentas de procura de candidatos.", "Saber ler números de recrutamento e melhorar o processo com eles.", "Comunicar muito bem com os responsáveis pelas contratações.", "Usar inteligência artificial com à-vontade. É avaliado na entrevista."],
+  "valoriza": ["Ter recrutado para ciência de dados, programação, infraestrutura ou segurança."],
+  "condicoes": ["Ritmo muito rápido: nos primeiros 90 dias esperam 3 a 4 contratações."],
+  "tarefas": ["Conduzir todo o recrutamento de várias equipas técnicas.", "Criar formas de encontrar e contactar candidatos.", "Analisar resultados e ajustar a procura."],
+  "selecao": ["Conversa com o recrutador e com o responsável da equipa.", "Uma ou duas entrevistas e um caso prático.", "Contacto com antigos colegas, para referências."],
+  "pagamento": "130 000 a 170 000 dólares por ano nos Estados Unidos. Noutros países o valor é ajustado."
+ },
+ "jobicy:172166": {
+  "resumo": "A Navan organiza viagens de trabalho. Procura consultores de viagens experientes, em Portugal, para resolver pedidos e reservas de clientes.",
+  "requisitos": ["5 anos ou mais como consultor de viagens, com reservas de avião, comboio e hotel. Obrigatório.", "3 anos ou mais com um sistema de reservas: Sabre, Amadeus ou Galileo. Obrigatório.", "Inglês fluente. O anúncio fala em duas línguas obrigatórias, mas só nomeia o inglês: confirme antes de concorrer.", "Experiência em centro de contacto ou atendimento ao cliente.", "Viver em Portugal ou aceitar mudar-se para lá."],
+  "condicoes": ["Turnos rotativos de segunda a sexta, entre as 7 da manhã e as 11 da noite.", "A empresa usa inteligência artificial para avaliar currículos. Pode pedir que a sua candidatura seja vista só por pessoas."],
+  "tarefas": ["Ajudar viajantes por conversa escrita, telefone e email.", "Tratar de reservas e alterações de voo, hotel, carro e comboio.", "Cumprir tempos de resposta e metas."],
+  "documentos": ["Candidatura em inglês."]
+ },
+ "jobicy:172058": {
+  "resumo": "A ElevenLabs cria vozes e outros conteúdos com inteligência artificial. Procura um engenheiro que proteja a sua infraestrutura na nuvem e crie ferramentas de segurança para as outras equipas.",
+  "requisitos": ["Experiência sólida em engenharia, com sistemas postos em produção.", "Já ter criado e feito crescer programas de segurança.", "Programar bem em pelo menos uma linguagem, como Python, TypeScript ou Go.", "Prática com AWS ou Google Cloud, Kubernetes e Terraform.", "Conhecer a fundo segurança na nuvem: acessos, redes, certificados e Linux.", "Ter protegido processos de entrega de software (CI/CD)."],
+  "valoriza": ["Segurança de sistemas de inteligência artificial.", "Contribuições para projetos abertos de segurança.", "Experiência com normas como SOC 2 ou ISO 27001."],
+  "condicoes": ["Pode trabalhar de qualquer país.", "Preferem quem viva em fusos entre GMT e GMT+3, o que inclui Moçambique, Angola e Portugal."],
+  "tarefas": ["Criar ferramentas e proteções de segurança.", "Rever a arquitetura das aplicações com os engenheiros.", "Encontrar e corrigir falhas."],
+  "oferece": ["Verba anual para formação e para encontros com colegas.", "Encontro anual de toda a equipa.", "Apoio mensal para espaço de trabalho partilhado, longe dos escritórios."]
+ },
+ "jobicy:171863": {
+  "resumo": "A Canonical, empresa que faz o Ubuntu, procura programadores para as ferramentas que preparam e publicam aplicações em Linux, usadas por milhares de programadores.",
+  "requisitos": ["Dominar Python.", "Conhecer bem como é feita uma distribuição moderna de Linux.", "Perceber de sistemas de compilação, também para outros processadores.", "Experiência com contentores, como Docker, Kubernetes ou LXD."],
+  "condicoes": ["Trabalho totalmente à distância.", "Tem de poder viajar para os encontros da equipa, que acontecem duas a quatro vezes por ano."],
+  "tarefas": ["Desenvolver as ferramentas Snapcraft, Charmcraft e Rockcraft.", "Trabalhar com projetos abertos e empresas para perceber o que falta."],
+  "oferece": ["2000 dólares por ano para formação.", "Revisão anual do salário.", "Férias e licença parental."],
+  "pagamento": "O anúncio não diz o valor. Depende do país e da experiência."
+ },
+ "jobicy:171713": {
+  "resumo": "A Welo Global procura falantes de português do Brasil para testar respostas de inteligência artificial: fazer pesquisas, encontrar erros e explicar qual seria a resposta certa.",
+  "requisitos": ["Dominar o português do Brasil e conhecer bem a realidade do país.", "Saber pesquisar e confirmar informação em várias fontes.", "Notar informação desatualizada ou que não serve para o Brasil.", "Escrever instruções claras.", "Ter paciência para testar várias vezes."],
+  "valoriza": ["Licenciatura ou mestrado.", "Experiência em investigação, controlo de qualidade ou conformidade."],
+  "condicoes": ["Trabalho por conta própria, 20 horas por semana.", "Começa logo e não tem data de fim.", "Quem já participa no Project Lyra em português do Brasil não pode concorrer."],
+  "tarefas": ["Criar pesquisas e testar as respostas.", "Descrever o que falhou.", "Escrever critérios para avaliar a resposta certa."]
+ },
+ "em:1607": {
+  "resumo": "Mestrado de dois anos em sexologia, dado em inglês por três universidades: Malmö (Suécia), Lusófona (Portugal) e Almería (Espanha). Cada semestre é num país diferente.",
+  "requisitos": ["Licenciatura de pelo menos três anos.", "Inglês C1 com certificado: IELTS 7, TOEFL 95 em 120 (com 20 na escrita) ou Cambridge C1 ou C2.", "O exame tem de ser presencial. As versões feitas em casa não contam."],
+  "valoriza": ["Formação em educação, ciências sociais ou ciências da vida. Outras áreas também podem ser aceites.", "Experiência em sexologia ou investigação."],
+  "condicoes": ["Há 24 lugares: até 18 com bolsa Erasmus Mundus e 6 pagos pelo estudante.", "Sem bolsa, o curso custa 9000 euros pelos dois anos.", "Quem estudou sempre em inglês pode ficar dispensado do exame, com declaração da universidade.", "O site avisa que o programa ainda pode ter mudanças. Confirme a parte das bolsas antes de concorrer."],
+  "documentos": ["Diploma e notas, com tradução oficial se for pedida.", "Currículo.", "Respostas às perguntas de motivação.", "Duas cartas de recomendação.", "Certificado de inglês."],
+  "selecao": ["Primeiro contam as notas (35%) e o currículo (25%).", "Os melhores vão a entrevista, em inglês (30%).", "As entrevistas são entre fevereiro e abril de 2027 e o curso começa em setembro."]
+ },
+ "em:1583": {
+  "resumo": "Mestrado de dois anos em biotecnologia marinha, dado por universidades da aliança EU-CONEXUS. Estuda como usar algas, microrganismos e outros recursos do mar.",
+  "requisitos": ["Licenciatura de pelo menos 180 créditos europeus, com trabalho final incluído.", "Bases de biologia e ligação à biotecnologia.", "Certificado de inglês dos últimos 2 anos, se não for a sua língua materna."],
+  "condicoes": ["Para ter bolsa Erasmus Mundus, tem de concorrer até 31 de janeiro de 2027.", "Sem bolsa, quem é de fora da Europa paga 9000 euros por ano.", "Há até 15 lugares sem propinas. Não cobrem casa, viagens, comida nem visto."],
+  "documentos": ["Diploma com tradução oficial em inglês e apostila ou legalização pela embaixada de Espanha.", "Notas traduzidas para inglês.", "Declaração da universidade a dizer que o diploma dá acesso a mestrado.", "Carta de motivação com a especialização preferida.", "Currículo.", "Duas cartas de recomendação académicas, assinadas e com menos de 6 meses.", "Cópia do passaporte."]
+ },
+ "em:1597": {
+  "resumo": "Mestrado de dois anos em economia, sobre comércio internacional, finanças mundiais e transição ecológica. Tem parceiros na Europa e na América Latina, incluindo duas universidades brasileiras.",
+  "requisitos": ["Licenciatura (180 créditos europeus) em economia. Outras áreas servem se tiver 24 créditos em economia e 6 em estatística.", "Para a via de comércio internacional, são precisos quatro anos de estudos superiores.", "Inglês C1: IELTS 7, TOEFL 95 ou PTE 67, por exemplo.", "Não ter recebido antes uma bolsa Erasmus Mundus."],
+  "valoriza": ["Saber português, francês, italiano, espanhol ou hindi.", "Média de pelo menos 70% da escala."],
+  "condicoes": ["A bolsa paga as propinas, o seguro e 1400 euros por mês.", "Há bolsas adicionais para certas regiões, que incluem os PALOP, Timor-Leste e Brasil.", "Quem ainda está no último ano pode concorrer se acabar até 31 de julho.", "O certificado de inglês pode ser entregue até 10 de junho."],
+  "documentos": ["Formulário na internet e currículo.", "Diploma e notas, com tradução em inglês. Na candidatura a tradução pode não ser oficial.", "Carta de motivação até 500 palavras.", "Duas cartas de recomendação.", "Cópia do passaporte."],
+  "selecao": ["Contam as notas (35%), as línguas (30%), a motivação e as cartas (20%) e o percurso (15%).", "Entrevistas por vídeo em março e resultados no fim de março de 2027."]
+ },
+ "em:1595": {
+  "resumo": "Mestrado de dois anos sobre história da técnica, património e paisagens da indústria, coordenado pela Universidade Paris 1 Panthéon-Sorbonne.",
+  "requisitos": ["Licenciatura em história, história da arte, arqueologia, antropologia, geografia ou ordenamento do território, ou curso de engenharia, arquitetura ou património.", "Francês de nível B2 e inglês de nível B1, com certificados.", "Não ter recebido antes uma bolsa Erasmus Mundus."],
+  "valoriza": ["Estágio ou trabalho em património, museus ou restauro. Os profissionais destas áreas também podem concorrer."],
+  "condicoes": ["Sem bolsa, a participação custa 2000 euros por ano.", "Quem vem de países com dificuldades económicas pode pedir uma redução de 50 a 100%."],
+  "documentos": ["Cópia autenticada do diploma e notas.", "Certificados de francês e inglês.", "Carta de motivação, em francês ou inglês.", "Duas cartas de recomendação.", "Currículo.", "Projeto de estudo que compare um tema de património técnico.", "Além do formulário, pedem uma cópia do processo por email ou correio."],
+  "selecao": ["Contam as notas (25%), o projeto (25%), a motivação (15%), a experiência (15%), as línguas (10%) e a universidade de origem (10%).", "Os resultados saem em maio."]
+ },
+ "em:1598": {
+  "resumo": "Mestrado de dois anos em redes elétricas de corrente contínua e eletrónica de potência. As aulas são em Lovaina, Barcelona, Copenhaga e Estocolmo, sempre em inglês.",
+  "requisitos": ["Licenciatura (180 créditos europeus) em engenharia eletrotécnica ou área próxima, como energia, eletrónica ou mecatrónica.", "Ter tido disciplinas de circuitos, máquinas elétricas, sistemas de energia, controlo e cálculo.", "Notas acima da média.", "Inglês: IELTS 6,5 (mínimo 6 em cada parte), TOEFL 92 ou Cambridge 180.", "Não ter recebido antes uma bolsa Erasmus Mundus."],
+  "condicoes": ["Pode concorrer no último ano da licenciatura, se acabar antes de o mestrado começar.", "Estudar em inglês num país lusófono não dispensa o exame de inglês.", "A bolsa paga os custos do curso e 1400 euros por mês.", "Sem bolsa, quem não é da União Europeia paga 9000 euros por ano. Valor ainda por confirmar.", "A candidatura é gratuita."],
+  "documentos": ["Cópias autenticadas do diploma e das notas, com tradução oficial em inglês.", "Explicação da escala de notas.", "Certificado de inglês."],
+  "selecao": ["Avaliam notas e motivação. Os melhores podem ter uma entrevista curta por vídeo.", "Para a bolsa, basta marcar essa opção no formulário."]
+ },
+ "em:1577": {
+  "resumo": "Mestrado em desativação de instalações nucleares e recuperação ambiental, coordenado pela Universidade do Porto, com parceiros na Noruega, Bélgica, Chéquia e Brasil.",
+  "requisitos": ["Licenciatura em engenharia, geociências, física, química, biologia, matemática, ambiente ou saúde.", "Inglês: TOEFL 80 ou IELTS 6,5. Outra prova de nível B2 depende de aprovação."],
+  "valoriza": ["Experiência profissional ou de investigação, com documentos que a provem."],
+  "condicoes": ["Aceita candidatos de qualquer país, mas há um limite de bolsas por nacionalidade.", "A nota final tem de vir na escala de 0 a 100. Se a sua universidade usa outra, peça uma declaração com a equivalência."],
+  "documentos": ["Diploma e notas.", "Certificado de inglês.", "Currículo e provas de experiência.", "Duas cartas de recomendação.", "Página de identificação do passaporte.", "Carta de motivação com a via preferida para o 3.º semestre.", "Tradução oficial em inglês do que estiver noutra língua."],
+  "selecao": ["Contam o percurso académico (60%), a experiência (20%) e outros méritos (20%).", "Só são avaliadas candidaturas completas."]
+ },
+ "em:1580": {
+  "resumo": "Mestrado de dois anos sobre água: medir por satélite, prever cheias e secas, proteger zonas de risco e gerir recursos. As aulas são nos Países Baixos, Itália ou Eslovénia, em inglês.",
+  "requisitos": ["Licenciatura com boa classificação em engenharia civil ou do ambiente, hidrologia, geografia por satélite, ciências da terra ou área próxima.", "Já ter feito um mínimo de créditos em matemática, física, química, hidráulica, programação, mecânica dos sólidos e estruturas. Se faltar uma área, não é aceite.", "Inglês: IELTS 6,5 (mínimo 6 em cada parte), PTE 65 ou Cambridge C1.", "Passaporte com validade de 18 meses ou mais."],
+  "condicoes": ["Há 18 bolsas para 2027. Pagam as propinas, o seguro e 1400 euros por mês.", "Sem bolsa, quem não é europeu paga 12 000 euros por ano.", "A candidatura é gratuita."],
+  "documentos": ["Diploma.", "Notas com a escala de classificação.", "Currículo.", "Certificado de inglês ainda válido.", "Página do passaporte."],
+  "selecao": ["Um processo incompleto no fim do prazo não é avaliado."]
+ },
+ "em:1584": {
+  "resumo": "Mestrado de dois anos em física e tecnologias quânticas, com passagem por até três universidades europeias e um estágio em qualquer parte do mundo.",
+  "requisitos": ["Licenciatura em ciências (180 créditos europeus), ou estar no último ano.", "Bases fortes de física. Matemática e informática ajudam, mas não a substituem.", "Certificado oficial de inglês."],
+  "valoriza": ["Conhecimentos de matemática e de informática."],
+  "condicoes": ["Aceita candidatos de todo o mundo.", "Há cerca de vinte bolsas, com 1400 euros por mês e sem propinas nem seguro para pagar.", "Tem de estudar em pelo menos dois países diferentes daquele onde vive."],
+  "documentos": ["Passaporte ou documento de identificação.", "Notas de todo o curso, com a escala de classificação.", "Cópia autenticada do diploma.", "Certificado de inglês.", "Traduções oficiais em francês ou inglês."]
+ },
+ "em:1590": {
+  "resumo": "Mestrado de dois anos em ciência e engenharia de materiais, feito em duas universidades europeias. O candidato escolhe em qual quer começar.",
+  "requisitos": ["Licenciatura de pelo menos 3 anos em materiais, física, química ou engenharia próxima.", "Certificado da língua exigida pela universidade onde quer começar.", "Para começar em Luleå, na Suécia: inglês B2, com IELTS 6,5 ou TOEFL 90, por exemplo."],
+  "condicoes": ["Pode concorrer no último ano da licenciatura, com declaração da universidade.", "Quem vem de informática, matemática, arquitetura ou telecomunicações só entra em casos excecionais e sem bolsa.", "Quem concorre dentro do prazo fica automaticamente candidato à bolsa."],
+  "documentos": ["Diploma e notas. Os documentos em português precisam de tradução ajuramentada para inglês.", "Currículo e carta de motivação em inglês, uma página cada.", "Passaporte ou documento de identificação.", "Contactos de duas pessoas que o recomendem."]
+ },
+ "em:1593": {
+  "resumo": "Mestrado de dois anos em imagem médica e inteligência artificial aplicada à saúde, coordenado pela Universidade de Girona, em Espanha.",
+  "requisitos": ["Licenciatura reconhecida que dê acesso a mestrado no seu país.", "Pelo menos 15 anos de estudos no total, 12 deles até ao fim do secundário.", "Prova de inglês. Serve uma declaração da universidade, se a licenciatura foi dada em inglês.", "Não ter recebido antes uma bolsa Erasmus Mundus."],
+  "condicoes": ["Há em média 17 bolsas, com 1400 euros por mês, seguro e curso pago.", "Há ainda 3 apoios que baixam as propinas para 500 euros no total.", "Quem ainda está no último ano pode concorrer com uma declaração da universidade."],
+  "documentos": ["Carta de motivação e currículo.", "Diploma e notas. Nesta fase não precisam de estar autenticados.", "Tradução em inglês, se não estiverem em inglês, espanhol ou catalão.", "Declaração da universidade de que pode seguir para mestrado.", "Prova de inglês, documento de identificação e fotografia.", "Nome e email de duas pessoas que o recomendem."],
+  "selecao": ["Candidaturas incompletas não são avaliadas.", "O resultado das bolsas sai a 12 de abril."]
+ },
+ "of:turkiye:2027-02-20": {
+  "resumo": "Programa de bolsas do governo turco para estudantes internacionais, da licenciatura ao doutoramento. Além do apoio financeiro, inclui a colocação numa universidade.",
+  "requisitos": ["Idade: menos de 21 anos para licenciatura, menos de 30 para mestrado e menos de 35 para doutoramento.", "Nota mínima: 70% para licenciatura e 75% para mestrado ou doutoramento.", "Para medicina, medicina dentária ou farmácia, a nota mínima é 90%.", "Já ter acabado o nível anterior, ou acabar antes de agosto.", "Não ter nacionalidade turca nem estar já inscrito no mesmo nível numa universidade da Turquia."],
+  "condicoes": ["Aceita cidadãos de todos os países.", "Muitos cursos são em turco. Quem não tem nível C1 de turco faz primeiro um ano de língua, mesmo que o curso seja em inglês.", "Alguns cursos pedem exames internacionais, como SAT, GRE ou TOEFL."],
+  "documentos": ["Documento de identificação ou passaporte válido.", "Fotografia tirada no último ano.", "Diploma ou certificado provisório.", "Certificado de notas.", "Resultados de exames nacionais, se houver.", "Para doutoramento: proposta de investigação e um trabalho escrito."]
+ },
+ "of:tef:2027-03-01": {
+  "resumo": "Formação, mentoria e capital inicial para empreendedores africanos. Os selecionados que completam todas as fases recebem 5000 dólares, que não têm de devolver.",
+  "requisitos": ["Ser africano e ter 18 anos ou mais.", "Viver em África e querer ter o negócio em África.", "Ter uma ideia de negócio ou um negócio com 5 anos ou menos.", "Nunca ter beneficiado do programa.", "Enviar uma só candidatura por ano."],
+  "condicoes": ["O nome na inscrição tem de ser igual ao do documento de identificação.", "O dinheiro só chega depois de acabar toda a formação e entregar plano de negócios, contas previstas e um vídeo de 2 a 3 minutos.", "Nessa altura pedem documentos da empresa, incluindo o registo fiscal em nome do negócio."],
+  "documentos": ["Documento oficial com fotografia e data de nascimento.", "Fotografia de rosto com boa qualidade."],
+  "selecao": ["Primeiro há um teste sobre o negócio, com nota mínima.", "Depois confirmam a identidade e o negócio, por visita ou à distância.", "Avaliam a procura, as contas e a capacidade de liderança.", "Os escolhidos são avisados a 22 de março."]
+ },
+ "of:si:2027-02-24": {
+  "resumo": "Bolsa completa para mestrado numa universidade sueca. Dos países de língua portuguesa, só o Brasil está na lista de países aceites.",
+  "requisitos": ["Ter nacionalidade de um dos 34 países aceites. Moçambique, Angola e os outros PALOP não estão na lista.", "Candidatar-se primeiro a um mestrado elegível, até 15 de janeiro de 2027, e pagar a taxa a tempo.", "Para brasileiros: pelo menos 3000 horas de trabalho até fevereiro de 2027, em três empregadores no máximo.", "Provar experiência de liderança, no trabalho, em negócio próprio ou em associações.", "Não ter estudado antes numa universidade sueca nem vivido na Suécia dois anos ou mais."],
+  "condicoes": ["Só pode receber a bolsa se for admitido no mestrado logo na primeira fase.", "Não cobre a taxa de candidatura à universidade, o seguro nem a família.", "Não pode ter nacionalidade de um país da União Europeia.", "O portal fecha a 24 de fevereiro às 14:59, hora da Suécia."],
+  "oferece": ["Propinas pagas.", "12 000 coroas suecas por mês.", "15 000 coroas para a viagem."],
+  "documentos": ["Currículo no modelo do Instituto Sueco, até três páginas.", "Prova de trabalho e liderança, no modelo oficial, assinada e carimbada.", "Duas cartas de referência, no modelo oficial.", "Cópia do passaporte ou documento de identificação."],
+  "selecao": ["Resultados das universidades a 1 de abril e das bolsas a 22 de abril de 2027."]
+ },
+ "of:nl:2027": {
+  "resumo": "Apoio de 5000 euros, pago no primeiro ano, para licenciatura ou mestrado a tempo inteiro. Não cobre a totalidade das propinas.",
+  "requisitos": ["Ter nacionalidade de um país fora do Espaço Económico Europeu.", "Concorrer a uma licenciatura ou mestrado a tempo inteiro numa das instituições participantes.", "Cumprir as condições dessa instituição, que podem incluir notas mínimas e inglês.", "Não ter já um diploma de uma instituição dos Países Baixos."],
+  "condicoes": ["São 5000 euros uma só vez. Tem de ter outra forma de pagar o resto das propinas e a estadia.", "Quem tem também nacionalidade portuguesa, ou de outro país do Espaço Económico Europeu, deve confirmar com a universidade se pode concorrer.", "Cada instituição tem o seu prazo e escolhe os cursos abrangidos."],
+  "selecao": ["Escolha a universidade na lista oficial, veja o prazo no site dela e siga as instruções de lá. Participam, entre outras, Groningen, Maastricht, Radboud, Twente, Utrecht e Wageningen."]
+ },
+ "of:mastercard:2027": {
+  "resumo": "Bolsas para jovens africanos, dadas através de universidades e organizações parceiras em vários países. A candidatura faz-se na parceira, não na fundação.",
+  "requisitos": ["Escolher uma instituição parceira na página oficial e confirmar se aceita candidatos do seu país.", "Cumprir as condições de admissão dessa instituição, como notas, idade e língua."],
+  "condicoes": ["Não há regras nem prazo únicos: cada parceira define os seus.", "Por isso não conseguimos dizer aqui se está apto. Confirme sempre na página da parceira antes de preparar documentos."]
+ }
+}

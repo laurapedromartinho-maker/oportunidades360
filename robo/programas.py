@@ -22,7 +22,48 @@ def programa(**k):
 # ---------- Erasmus Mundus ----------
 
 def ler_erasmus(cfg, agora):
-    return escolher_erasmus(obter_texto(cfg["feed"]), cfg, agora)
+    return juntar_prazos(escolher_erasmus(obter_texto(cfg["feed"]), cfg, agora), cfg, agora)
+
+
+def juntar_prazos(itens, cfg, agora, abrir=None):
+    """Prazos lidos por nós no site de cada mestrado. Só contam enquanto a página oficial disser o mesmo."""
+    prazos, hoje, avisos, saida = cfg.get("prazos", {}), agora.date().isoformat(), [], []
+
+    def ler(c):
+        try:
+            return (abrir or obter_texto)(prazos[c["id"]]["pagina"])
+        except Exception as e:  # um site em baixo não pára os outros
+            return e
+    com = [c for c in itens if c["id"] in prazos]
+    with ThreadPoolExecutor(max_workers=4) as grupo:
+        paginas = dict(zip([c["id"] for c in com], grupo.map(ler, com)))
+    for c in itens:
+        p, html = prazos.get(c["id"]), paginas.get(c["id"])
+        # Enquanto não se confirma, o que já está publicado fica como está
+        c["por_confirmar"] = bool(p)
+        if p and isinstance(html, Exception):
+            avisos.append(f"erasmus: {c['titulo']}: não consegui confirmar o prazo ({html})")
+        elif p and re.sub(r"\s+", "", p["prova"]).lower() not in compacto(html):
+            avisos.append(f"erasmus: {c['titulo']}: A PÁGINA MUDOU, rever o prazo em config.json: {p['pagina']}")
+        elif p and p["prazo"] < hoje:
+            avisos.append(f"erasmus: {c['titulo']}: encerrado a {p['prazo']}")
+            continue
+        elif p:
+            ficha = {k: v for k, v in c["ficha"].items() if k != "Candidaturas"}
+            if p.get("previsto"):
+                ficha["Candidaturas"] = f"Datas previstas, ainda por confirmar pelo mestrado: de {dia(p['abre'])} a {dia(p['prazo'])}"
+            else:
+                c.update(prazo=p["prazo"], abre=p["abre"] if p["abre"] and p["abre"] > hoje else None)
+                c["rever"] = [r for r in c["rever"] if not r.startswith("prazo")]
+            if p.get("atencao"):
+                ficha["Atenção"] = p["atencao"]
+            c.update(ficha=ficha, datas=[p["abre"], p["prazo"], bool(p.get("previsto"))], por_confirmar=False)
+        saida.append(c)
+    return saida, avisos
+
+
+def dia(iso):
+    return "/".join(reversed(iso.split("-")))
 
 
 def escolher_erasmus(xml, cfg, agora):

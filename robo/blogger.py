@@ -5,6 +5,7 @@ tratado, incluindo o que o dono apagou, para nada ser criado duas vezes.
 Credenciais: variável BLOGGER_CREDENCIAIS, criada por autorizar.py. Nunca ficam no código nem no relatório.
 """
 import datetime as dt
+import hashlib
 import json
 import re
 import time
@@ -102,8 +103,8 @@ class Blogger:
         return self.pedir("POST", "/posts", [("isDraft", "true" if rascunho else "false")],
                           {"kind": "blogger#post", "title": titulo, "content": corpo, "labels": etiquetas}, repetir=False)
 
-    def actualizar(self, post, corpo):
-        return self.pedir("PATCH", "/posts/" + post, (), {"content": corpo})
+    def actualizar(self, post, corpo, etiquetas=None):
+        return self.pedir("PATCH", "/posts/" + post, (), {"content": corpo, **({"labels": etiquetas} if etiquetas else {})})
 
     def passar_a_rascunho(self, post):
         return self.pedir("POST", f"/posts/{post}/revert")
@@ -184,6 +185,14 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
             elif p.get("status") == "LIVE" and (ident in invalidos or r.get("visto", r["criado"]) < limite):
                 tentar(f"passou a rascunho (o curso já não se pode confirmar): {p['title']}", lambda: blog.passar_a_rascunho(p["id"]))
 
+        # Vagas e programas: quando os requisitos ou o prazo passam a ser conhecidos ou mudam, actualiza o texto e as etiquetas
+        for ident, p in no_blogue.items():
+            r, c = registo[ident], atuais.get(ident)
+            if c and versao(c) and not c.get("por_confirmar") and r.get("versao") != versao(c):
+                novo = preparar(c)
+                if tentar(f"informação actualizada: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"]), ENTRE_NOVAS) is not None:
+                    r.update(versao=versao(c), prazo=c["prazo"])
+
         # 3. Novidades, com limite por dia mesmo que o robô corra várias vezes
         feitos = [r for r in registo.values() if r.get("criado") == hoje and "rascunho" in r]
         restam = {False: cfg["maximo_por_dia"] - sum(not r["rascunho"] for r in feitos),
@@ -200,9 +209,17 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
                 registo[c["id"]] = {"post": feito["id"], "criado": hoje, "prazo": c.get("prazo"), "rascunho": tipo}
                 if c["id"].startswith("yt:"):
                     registo[c["id"]].update(visto=hoje, dados=dados(c))
+                if versao(c):
+                    registo[c["id"]]["versao"] = versao(c)
     except Erro:
         linhas.append("O Blogger pediu para abrandar. O resto fica para a próxima recolha." if limitado else "Parei por aqui. O resto fica para a próxima recolha.")
     return linhas or ["nada a fazer"], falhas > 0
+
+
+def versao(c):
+    """Muda quando mudam os requisitos ou o prazo escritos por nós. Vazia se não houver nenhum."""
+    partes = [c.get("datas"), c.get("detalhes")]
+    return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12] if any(partes) else None
 
 
 def dados(c):

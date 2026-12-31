@@ -4,6 +4,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "robo"))
 import empregos
+import detalhes
 import programas
 import robo
 
@@ -168,6 +169,70 @@ class Testes(unittest.TestCase):
         x = E.fromstring(robo.corpo(r[0]))
         self.assertIn("CC BY 4.0", "".join(x.itertext()))
         self.assertFalse([e for e in robo.etiquetas(r[0]) if e.startswith("Prazo")])
+
+    def test_erasmus_prazos(self):
+        def m(i): return programas.programa(id=i, titulo=i, fonte="F", url="https://a.b", categoria="Bolsas de Estudo", paises=["Brasil"], resumo="r",
+                                            ficha={"Candidaturas": "Normalmente"}, requisitos=["x"], rever=["prazo no site do mestrado", "outra"])
+        base = dict(abre="2027-01-20", prazo="2027-02-10", pagina="p", prova="Deadline: 10 Feb")
+        cfg = {"prazos": {"certo": {**base, "atencao": "Nota"}, "previsto": {**base, "previsto": True}, "mudou": {**base, "prova": "11 Feb"},
+                          "fechou": {**base, "prazo": "2026-01-01"}, "caiu": {**base, "pagina": "caiu"}}}
+
+        def abrir(u):
+            if u == "caiu":
+                raise OSError("x")
+            return "<b>Dead</b>line:  10 Feb"
+        r, avisos = programas.juntar_prazos([m(i) for i in ("certo", "previsto", "mudou", "fechou", "caiu", "sem")], cfg, AGORA, abrir)
+        d = {c["id"]: c for c in r}
+        self.assertEqual({i: c["prazo"] for i, c in d.items()}, {"certo": "2027-02-10", "previsto": None, "mudou": None, "caiu": None, "sem": None})
+        self.assertEqual((d["certo"]["ficha"], d["certo"]["rever"]), ({"Atenção": "Nota"}, ["outra"]))
+        self.assertIn("Prazo: 2027-02-10", robo.etiquetas(d["certo"]))
+        self.assertIn("Abertura: 2027-01-20", robo.etiquetas(d["certo"]))
+        self.assertIn("de 20/01/2027 a 10/02/2027", d["previsto"]["ficha"]["Candidaturas"])
+        self.assertEqual((len(avisos), "datas" in d["mudou"], "datas" in d["caiu"]), (3, False, False))
+
+    def test_detalhes_escritos(self):
+        escritos = json.loads((RAIZ / "robo" / "resumos.json").read_text(encoding="utf-8"))
+        for i, d in escritos.items():
+            self.assertEqual(detalhes.validar(d), d, i)  # nada cortado nem recusado
+        v = dict(tipo="vaga", id="jobicy:1", titulo="T", cargo="C", empresa="E & F", fonte="Jobicy", url="https://jobicy.com/1", paises=["Brasil"], nivel=None, contrato=None,
+                 salario=None, publicado=AGORA, prazo="2027-01-20", categoria="Emprego", detalhes=escritos["jobicy:173494"])
+        texto = "".join(E.fromstring(robo.corpo(v)).itertext())
+        for x in ("Veja se está apto", "Requisitos obrigatórios", "Condições a ter em conta", "não trata de vistos", "36 500 a 43 000", "vale o original"):
+            self.assertIn(x, texto)
+        self.assertNotIn("Como é a seleção", texto)  # o anúncio não diz
+
+    def test_detalhes_novos(self):
+        bom = dict(resumo="Uma empresa procura quem atenda clientes em várias línguas.", requisitos=["Inglês fluente.", "2 anos de experiência."], valoriza=[], pagamento="")
+        original = "<p>We need 2 years of experience</p><ul><li>English a@b.com</li></ul>"
+        texto = detalhes.so_texto(original)
+        self.assertNotIn("@", texto)
+        self.assertEqual(set(detalhes.validar(bom, texto)), {"resumo", "requisitos"})
+        for mau in ({**bom, "requisitos": ["Um só."]}, {**bom, "requisitos": ["Inglês.", "5 anos."]}, {**bom, "tarefas": ["Ver https://x.y"]}, {**bom, "requisitos": "texto"}, [], None):
+            with self.assertRaises(ValueError):
+                detalhes.validar(mau, texto)
+        self.assertTrue(detalhes.copia("a b c d e f g h i j k l", "x a b c d e f g h i j k l"))
+        cfg = dict(modelo="m", fontes_permitidas=["jobicy"], maximo_por_recolha=1)
+
+        def item(i, **k): return dict(id=i, tipo="vaga", titulo="T", texto=texto, **k)
+
+        def correr(chave, resposta, ids=("jobicy:1", "jobicy:2")):
+            pedidos = []
+
+            def enviar(metodo, url, dados, cab, repetir):
+                pedidos.append(cab)
+                if isinstance(resposta, Exception):
+                    raise resposta
+                return {"candidates": [{"content": {"parts": [{"text": resposta}]}}]}
+            g = {"jobicy": [item(i) for i in ids], "himalayas": [item("himalayas:1")], "microsoft": [dict(id="ms:1", titulo="C")]}
+            linhas = detalhes.completar(g, {c["id"]: c for x in g.values() for c in x}, {}, cfg, chave, enviar)
+            return {k: [c["id"] for c in v] for k, v in g.items()}, linhas, pedidos
+        cerca = "```json\n" + json.dumps(bom) + "\n```"
+        g, linhas, pedidos = correr("SEGREDO", cerca)
+        self.assertEqual((g, len(pedidos)), ({"jobicy": ["jobicy:1"], "himalayas": [], "microsoft": ["ms:1"]}, 1))  # limite por recolha; Himalayas nunca é enviada
+        for chave, resposta, n in ((None, cerca, 0), ("SEGREDO", "não sei", 2), ("SEGREDO", OSError("x"), 1)):
+            g, linhas, pedidos = correr(chave, resposta)
+            self.assertEqual((g["jobicy"], len(pedidos)), ([], n))
+            self.assertNotIn("SEGREDO", " ".join(linhas))
 
     def test_oficiais(self):
         base = dict(CFG["fontes"]["oficiais"]["programas"][0])

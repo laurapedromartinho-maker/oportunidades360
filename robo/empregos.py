@@ -9,6 +9,7 @@ import re
 import time
 
 from comum import MUNDO, intercalar, ligacao_segura, limpar, obter_json
+from detalhes import so_texto
 
 PAISES = {"Angola": "Angola", "Mozambique": "Moçambique", "Brazil": "Brasil", "Portugal": "Portugal", "Cape Verde": "Cabo Verde",
           "Cabo Verde": "Cabo Verde", "Guinea-Bissau": "Guiné-Bissau", "Sao Tome and Principe": "São Tomé e Príncipe",
@@ -35,13 +36,13 @@ def salario(minimo, maximo, moeda, periodo):
     return f"{' a '.join(n)} {moeda} {PERIODOS[periodo]}"
 
 
-def vaga(fonte, ident, titulo, empresa, url, paises, niveis, contrato, publicado, expira, valor):
+def vaga(fonte, ident, titulo, empresa, url, paises, niveis, contrato, publicado, expira, valor, texto=None):
     contrato = CONTRATOS.get((contrato or "").lower().replace("-", " "))
     estagio = contrato in ("Estágio", "Voluntariado")
     return dict(id=f"{fonte.lower()}:{ident}", tipo="vaga", fonte=fonte, titulo=f"{titulo} ({empresa})", cargo=titulo, empresa=empresa,
                 url=url, paises=paises, nivel=niveis[0] if len(niveis) == 1 else None, contrato=contrato, salario=valor,
                 publicado=publicado, prazo=expira.date().isoformat(), categoria="Estágios" if estagio else "Emprego",
-                rascunho=estagio, confirmado=True)
+                rascunho=estagio, confirmado=True, texto=texto)
 
 
 def aceitar(titulo, empresa, publicado, expira, cfg, agora):
@@ -132,5 +133,5 @@ def escolher_jobicy(brutas, cfg, agora):
         vistos.add(j["id"])
         tipos = j.get("jobType") or [None]
         saida.append(vaga("Jobicy", j["id"], titulo, empresa, j["url"], paises, [cfg["niveis"][j["jobLevel"]]] if cfg["niveis"][j["jobLevel"]] else [],
-                          tipos[0], *datas, salario(j.get("salaryMin"), j.get("salaryMax"), j.get("salaryCurrency"), j.get("salaryPeriod"))))
+                          tipos[0], *datas, salario(j.get("salaryMin"), j.get("salaryMax"), j.get("salaryCurrency"), j.get("salaryPeriod")), so_texto(j.get("jobDescription"))))
     return variar(saida, cfg["maximo_por_empresa"], cfg["paises_prioritarios"])
