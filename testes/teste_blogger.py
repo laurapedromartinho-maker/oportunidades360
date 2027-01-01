@@ -10,7 +10,7 @@ import robo
 
 AGORA = dt.datetime(2026, 12, 31, 12, tzinfo=dt.timezone.utc)
 CRED = json.dumps(dict(client_id="c", client_secret="SEGREDO", refresh_token="PERMANENTE"))
-CFG = dict(modo="publicar", renovar_ate_dias=25, maximo_por_dia=10, maximo_rascunhos=10)
+CFG = dict(modo="publicar", renovar_ate_dias=25, maximo_por_dia=10, maximo_rascunhos=10, maximo_actualizacoes=10)
 
 
 class Simulado:
@@ -100,6 +100,26 @@ class Testes(unittest.TestCase):
         self.assertEqual(self.estados(), {"Curso 1": "LIVE", "Vaga 1": "LIVE", "Vaga 2": "DRAFT"})
         linhas, erros = self.correr(itens)
         self.assertEqual((linhas, erros, len(self.s.posts)), (["nada a fazer"], False, 4))
+
+    def test_actualizacoes_com_limite_por_dia(self):
+        antes, depois = [[curso(n, aulas=a) for n in range(1, 6)] for a in (10, 11)]
+        self.correr(antes)
+        conta = lambda: sum(m == "PATCH" for m, _ in self.s.pedidos)
+        linhas, erros = self.correr(depois, dias=1, maximo_actualizacoes=2)
+        self.assertEqual((conta(), erros), (2, False))
+        self.assertIn("3 actualizações ficam para outro dia (máximo 2 por dia)", linhas)
+        self.correr(depois, dias=1, maximo_actualizacoes=2)  # a segunda recolha do dia não passa do limite
+        self.assertEqual(conta(), 2)
+        for dia in (2, 3):
+            self.correr(depois, dias=dia, maximo_actualizacoes=2)
+        self.assertEqual(conta(), 5)
+        self.assertEqual(set(self.estados().values()), {"LIVE"})
+
+    def test_ritmo_combinado_com_o_google(self):
+        c = json.loads((RAIZ / "robo/config.json").read_text(encoding="utf-8"))
+        self.assertEqual(c["blogger"]["modo"], "rascunho")
+        self.assertLessEqual(c["maximo_por_dia"] + c["maximo_rascunhos"], 2)
+        self.assertLessEqual(c["blogger"]["maximo_actualizacoes"], 5)
 
     def test_modo_rascunho_nao_publica_nada(self):
         self.correr([curso(), vaga()], modo="rascunho")
@@ -325,6 +345,7 @@ class Testes(unittest.TestCase):
         """robo.py --blogger do princípio ao fim, com fontes e Blogger simulados."""
         cfg = json.loads((RAIZ / "robo/config.json").read_text(encoding="utf-8"))
         cfg["blogger"].update(dominio="x.blogspot.com", modo="publicar")
+        cfg.update(maximo_por_dia=10, maximo_rascunhos=10)
         fontes = {n: (lambda c, a: []) for n in robo.FONTES}
         prazo = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=9)).date().isoformat()
         fontes.update(jobicy=lambda c, a: [vaga(1, prazo), vaga(2, prazo, categoria="Estágios", rascunho=True), vaga(3, prazo, titulo="Sem requisitos")], himalayas=lambda c, a: [vaga(9, prazo, id="himalayas:9", titulo="Não pode sair")],

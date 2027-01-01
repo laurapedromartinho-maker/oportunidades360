@@ -9,11 +9,12 @@
   "blogger": {
     "id": "6308316618687210877",
     "dominio": "oportaldasoportunidades.blogspot.com",
-    "modo": "publicar",
+    "modo": "rascunho",
+    "maximo_actualizacoes": 5,
     "renovar_ate_dias": 25
   },
-  "maximo_por_dia": 20,
-  "maximo_rascunhos": 10,
+  "maximo_por_dia": 1,
+  "maximo_rascunhos": 1,
   "fontes": {
     "guias": {
       "ativa": true,

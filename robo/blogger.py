@@ -173,28 +173,46 @@ def sincronizar(blog, itens, registo, cfg, agora, preparar, invalidos=(), pausa=
             if ident not in no_blogue or tentar(f"retirada para o lixo (vaga expirada): {no_blogue[ident]['title']}", lambda: blog.para_o_lixo(r["post"])) is not None:
                 r["retirado"] = hoje
 
-        # 2. Cursos do YouTube: dados com menos de 30 dias; os que deixaram de se poder ver passam a rascunho
-        limite = (agora - dt.timedelta(days=cfg["renovar_ate_dias"])).date().isoformat()
+        # Muitas mudanças seguidas parecem spam ao Google: as actualizações também têm limite por dia
+        mudadas = sum(r.get("actualizado") == hoje for r in registo.values())
+        adiadas = 0
+
+        # 2. Vagas e programas: quando os requisitos ou o prazo passam a ser conhecidos ou mudam, actualiza o texto e as etiquetas
         for ident, p in no_blogue.items():
+            r, c = registo[ident], atuais.get(ident)
+            if c and versao(c) and not c.get("por_confirmar") and r.get("versao") != versao(c):
+                if mudadas >= cfg["maximo_actualizacoes"]:
+                    adiadas += 1
+                    continue
+                novo = preparar(c)
+                if tentar(f"informação actualizada: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"], novo["title"] if c.get("oficial") else None), ENTRE_NOVAS) is not None:
+                    r.update(versao=versao(c), prazo=c["prazo"], actualizado=hoje)
+                    mudadas += 1
+
+        # 3. Cursos do YouTube: dados com menos de 30 dias; os que deixaram de se poder ver passam a rascunho
+        limite = (agora - dt.timedelta(days=cfg["renovar_ate_dias"])).date().isoformat()
+        # Primeiro os que estão há mais tempo sem confirmar
+        for ident, p in sorted(no_blogue.items(), key=lambda x: registo[x[0]].get("visto", registo[x[0]]["criado"])):
             if not ident.startswith("yt:"):
                 continue
             r, c = registo[ident], atuais.get(ident)
             if c and c["confirmado"]:
+                if r.get("dados") == dados(c):
+                    r["visto"] = hoje
+                    continue
+                if mudadas >= cfg["maximo_actualizacoes"]:
+                    adiadas += 1
+                    continue
                 novo = preparar(c)
-                if r.get("dados") == dados(c) or tentar(f"dados renovados: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"], novo["title"])) is not None:
-                    r.update(visto=hoje, dados=dados(c))
+                if tentar(f"dados renovados: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"], novo["title"])) is not None:
+                    r.update(visto=hoje, dados=dados(c), actualizado=hoje)
+                    mudadas += 1
             elif p.get("status") == "LIVE" and (ident in invalidos or r.get("visto", r["criado"]) < limite):
                 tentar(f"passou a rascunho (o curso já não se pode confirmar): {p['title']}", lambda: blog.passar_a_rascunho(p["id"]))
+        if adiadas:
+            linhas.append(f"{adiadas} actualizações ficam para outro dia (máximo {cfg['maximo_actualizacoes']} por dia)")
 
-        # Vagas e programas: quando os requisitos ou o prazo passam a ser conhecidos ou mudam, actualiza o texto e as etiquetas
-        for ident, p in no_blogue.items():
-            r, c = registo[ident], atuais.get(ident)
-            if c and versao(c) and not c.get("por_confirmar") and r.get("versao") != versao(c):
-                novo = preparar(c)
-                if tentar(f"informação actualizada: {p['title']}", lambda: blog.actualizar(p["id"], marcar(novo["body"], ident), novo["labels"], novo["title"] if c.get("oficial") else None), ENTRE_NOVAS) is not None:
-                    r.update(versao=versao(c), prazo=c["prazo"])
-
-        # 3. Novidades, com limite por dia mesmo que o robô corra várias vezes
+        # 4. Novidades, com limite por dia mesmo que o robô corra várias vezes
         feitos = [r for r in registo.values() if r.get("criado") == hoje and "rascunho" in r]
         restam = {False: cfg["maximo_por_dia"] - sum(not r["rascunho"] for r in feitos),
                   True: cfg["maximo_rascunhos"] - sum(r["rascunho"] for r in feitos)}
