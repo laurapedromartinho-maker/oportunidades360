@@ -1,38 +1,57 @@
 {
  "em:1583": {
+  "actualizado": "2027-01-01",
   "criado": "2026-12-31",
   "post": "7301742601377857571",
   "prazo": "2027-01-31",
   "rascunho": true,
-  "versao": "16f184602b6f"
+  "versao": "36fe4fa937ff"
+ },
+ "em:1593": {
+  "criado": "2027-01-01",
+  "post": "1759973123801778501",
+  "prazo": "2027-02-19",
+  "rascunho": true,
+  "versao": "12239ce3db29"
  },
  "em:1595": {
+  "actualizado": "2027-01-01",
   "criado": "2026-12-31",
   "post": "8072873291855295773",
   "prazo": "2027-03-15",
   "rascunho": true,
-  "versao": "b7b424d86544"
+  "versao": "a664c2f3e8b7"
  },
  "em:1597": {
+  "actualizado": "2027-01-01",
   "criado": "2026-12-31",
   "post": "7635359080364206577",
   "prazo": "2027-01-27",
   "rascunho": true,
-  "versao": "bda74c32b5f1"
+  "versao": "d28696437849"
  },
  "em:1598": {
+  "actualizado": "2027-01-01",
   "criado": "2026-12-31",
   "post": "8393002080213495288",
   "prazo": null,
   "rascunho": true,
-  "versao": "28d3f4ecfbba"
+  "versao": "64b1e07de385"
  },
  "em:1607": {
+  "actualizado": "2027-01-01",
   "criado": "2026-12-31",
   "post": "8793246920662571051",
   "prazo": "2027-02-28",
   "rascunho": true,
-  "versao": "8237e3999431"
+  "versao": "154d642bec87"
+ },
+ "guia:1-saber-se-cumpre-os-requisitos": {
+  "criado": "2027-01-01",
+  "post": "5819862572924076207",
+  "prazo": null,
+  "rascunho": false,
+  "versao": "e30806bce97b"
  },
  "jobicy:173288": {
   "criado": "2026-12-31",
@@ -124,7 +143,7 @@
   "post": "6886258365904400395",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9": {
   "criado": "2026-12-31",
@@ -139,7 +158,7 @@
   "post": "6850327331512912208",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLFKhhNd35zq8TY5Ux_bxSZDLAasXGCu0v": {
   "criado": "2026-12-31",
@@ -154,7 +173,7 @@
   "post": "3141466692602583992",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLHz_AreHm4dkxM_0dinX7l_WUxpG-VrC-": {
   "criado": "2026-12-31",
@@ -169,7 +188,7 @@
   "post": "7460038493816262133",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLHz_AreHm4dl8FBQLBC0bWSdL2FGmZnne": {
   "criado": "2026-12-31",
@@ -184,7 +203,7 @@
   "post": "4515080224027210859",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6": {
   "criado": "2026-12-31",
@@ -199,7 +218,7 @@
   "post": "5446306820700548242",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV": {
   "criado": "2026-12-31",
@@ -214,7 +233,7 @@
   "post": "2939195744742275370",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah": {
   "criado": "2026-12-31",
@@ -229,7 +248,7 @@
   "post": "421840631675672625",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  },
  "yt:PLxJY3neuatlrhpLKDWOYQgQ3XPBWV-D_K": {
   "criado": "2026-12-31",
@@ -244,6 +263,6 @@
   "post": "7876424163669824690",
   "prazo": null,
   "rascunho": false,
-  "visto": "2026-12-31"
+  "visto": "2027-01-01"
  }
 }
