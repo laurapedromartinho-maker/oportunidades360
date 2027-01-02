@@ -7,6 +7,13 @@
   "rascunho": true,
   "versao": "36fe4fa937ff"
  },
+ "em:1590": {
+  "criado": "2027-01-02",
+  "post": "4229200746705422899",
+  "prazo": "2027-02-15",
+  "rascunho": true,
+  "versao": "d8a9525a5329"
+ },
  "em:1593": {
   "criado": "2027-01-01",
   "post": "1759973123801778501",
@@ -52,6 +59,13 @@
   "prazo": null,
   "rascunho": false,
   "versao": "e30806bce97b"
+ },
+ "guia:2-curriculo-internacional": {
+  "criado": "2027-01-02",
+  "post": "6206972327537667702",
+  "prazo": null,
+  "rascunho": false,
+  "versao": "d9604cef8ecf"
  },
  "jobicy:173288": {
   "criado": "2026-12-31",
@@ -143,7 +157,7 @@
   "post": "6886258365904400395",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PL8vXuI6zmpdjDZMvqB2b-011BUdpdgHA9": {
   "criado": "2026-12-31",
@@ -158,7 +172,7 @@
   "post": "6850327331512912208",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLFKhhNd35zq8TY5Ux_bxSZDLAasXGCu0v": {
   "criado": "2026-12-31",
@@ -173,7 +187,7 @@
   "post": "3141466692602583992",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLHz_AreHm4dkxM_0dinX7l_WUxpG-VrC-": {
   "criado": "2026-12-31",
@@ -188,7 +202,7 @@
   "post": "7460038493816262133",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLHz_AreHm4dl8FBQLBC0bWSdL2FGmZnne": {
   "criado": "2026-12-31",
@@ -203,7 +217,7 @@
   "post": "4515080224027210859",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6": {
   "criado": "2026-12-31",
@@ -218,7 +232,7 @@
   "post": "5446306820700548242",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV": {
   "criado": "2026-12-31",
@@ -233,7 +247,7 @@
   "post": "2939195744742275370",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLltHgIJnfTsC-ZzBXzhwEBeqp4vZWZEah": {
   "criado": "2026-12-31",
@@ -248,7 +262,7 @@
   "post": "421840631675672625",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  },
  "yt:PLxJY3neuatlrhpLKDWOYQgQ3XPBWV-D_K": {
   "criado": "2026-12-31",
@@ -263,6 +277,6 @@
   "post": "7876424163669824690",
   "prazo": null,
   "rascunho": false,
-  "visto": "2027-01-01"
+  "visto": "2027-01-02"
  }
 }
